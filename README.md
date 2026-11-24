@@ -12,8 +12,7 @@ PC가 꺼져 있어도 GitHub 서버가 **매일 18:30(한국시간)** 에 아�
 ## 비밀값 (Settings → Secrets and variables → Actions)
 | 이름 | 내용 |
 |---|---|
-| `YT_CLIENT_SECRET` | PC의 `client_secret.json` 파일 내용 전체 |
-| `YT_TOKEN` | PC의 `token.json` 파일 내용 전체 (로그인 정보 — 외부 공유 금지) |
+| `YT_TOKEN` | 유튜브 로그인 정보(token.json 내용, 프로덕션 게시 후 발급 — 만료 없음). 외부 공유 금지 |
 
 ## 바로 실행 / 확인
 Actions 탭 → **유튜브 매일 자동 업로드** → Run workflow. "가상 실행"을 체크하면 업로드 없이 무엇을 올릴지만 보여줍니다.

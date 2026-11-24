@@ -39,12 +39,10 @@ jobs:
 
       - name: 인증 파일 준비 (GitHub Secrets 에서)
         env:
-          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_TOKEN: ${{ secrets.YT_TOKEN }}
         run: |
-          if [ -z "$YT_CLIENT_SECRET" ] || [ -z "$YT_TOKEN" ]; then
-            echo "::error::Secrets 에 YT_CLIENT_SECRET / YT_TOKEN 이 없습니다."; exit 1; fi
-          printf '%s' "$YT_CLIENT_SECRET" > client_secret.json
+          if [ -z "$YT_TOKEN" ]; then
+            echo "::error::Secrets 에 YT_TOKEN 이 없습니다."; exit 1; fi
           printf '%s' "$YT_TOKEN" > token.json
 
       - name: 제작 + 업로드
@@ -55,7 +53,7 @@ jobs:
       - name: 업로드 기록 저장
         if: always()
         run: |
-          rm -f token.json client_secret.json
+          rm -f token.json
           if [ -n "$(git status --porcelain upload_result.csv)" ]; then
             git config user.name "smart21-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
