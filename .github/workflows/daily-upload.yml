@@ -43,7 +43,16 @@ jobs:
         run: |
           if [ -z "$YT_TOKEN" ]; then
             echo "::error::Secrets 에 YT_TOKEN 이 없습니다."; exit 1; fi
-          printf '%s' "$YT_TOKEN" > token.json
+          # 붙여넣기 때 생긴 앞뒤 공백·중복 내용은 버리고 첫 번째 로그인 정보만 사용
+          python - <<'PY'
+          import json, os
+          s = os.environ["YT_TOKEN"].strip().lstrip("\ufeff")
+          obj, _ = json.JSONDecoder().raw_decode(s[s.index("{"):])
+          if "refresh_token" not in obj:
+              raise SystemExit("::error::YT_TOKEN 에 refresh_token 이 없습니다.")
+          json.dump(obj, open("token.json", "w"))
+          print("로그인 정보 확인 완료")
+          PY
 
       - name: 제작 + 업로드
         env:
