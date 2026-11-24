@@ -51,6 +51,29 @@ def channel_titles(yt):
             return titles
 
 
+def full_playlist_ids(yt):
+    """채널 재생목록 전체 ID 목록 (make_video.py 에 앞부분만 적어도 찾아 쓰기 위함)"""
+    ids, token = [], None
+    while True:
+        r = yt.playlists().list(part="id", mine=True, maxResults=50, pageToken=token).execute()
+        ids += [i["id"] for i in r.get("items", [])]
+        token = r.get("nextPageToken")
+        if not token:
+            return ids
+
+
+def resolve_playlist(pid, full_ids):
+    """'PLb7lhbEPLjt4' 처럼 앞부분만 있으면 그걸로 시작하는 실제 ID로 바꿈 (1개만 맞을 때)"""
+    pid = (pid or "").strip()
+    if not pid or pid in full_ids:
+        return pid
+    hit = [i for i in full_ids if i.startswith(pid)]
+    if len(hit) == 1:
+        return hit[0]
+    print(f"[주의] 재생목록 ID '{pid}' 를 찾지 못함 → 재생목록 없이 업로드", flush=True)
+    return ""
+
+
 def load_episodes():
     eps = []
     for fp in sorted(glob.glob(str(BASE / "episodes" / "*.json"))):
@@ -105,7 +128,7 @@ def render(rows):
             MV.render_video(ep, str(target))
 
 
-def to_items(rows):
+def to_items(rows, full_ids=()):
     """업로더 형식으로 변환 (영상 파일 위치 = output 폴더)"""
     out = Path(MV.OUT_DIR)
     items = []
@@ -117,7 +140,7 @@ def to_items(rows):
             "title": r["제목"], "description": r["설명"], "tags": r["태그"],
             "privacy": r["공개설정"], "publish_at": r["예약시간"],
             "thumbnail": str(out / Path(thumb).name) if thumb else "",
-            "playlist_id": r["재생목록ID"], "category_id": r["카테고리"],
+            "playlist_id": resolve_playlist(r["재생목록ID"], full_ids), "category_id": r["카테고리"],
         })
     return items
 
@@ -155,7 +178,7 @@ def main():
         return
 
     render(batch)
-    UP.run(to_items(batch))
+    UP.run(to_items(batch, full_playlist_ids(yt)))
     summary(lines)
 
 

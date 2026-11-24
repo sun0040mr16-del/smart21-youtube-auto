@@ -1,0 +1,95 @@
+{
+  "file": "20270115_18_호텔_웨딩_ESL",
+  "publish_at": "2027-01-15 10:00",
+  "playlist": "ESL",
+  "series": "ESL · 전자종이",
+  "music": "ballad",
+  "title": "호텔·웨딩홀 ESL 활용 | 연회 일정·뷔페 메뉴 다국어 표시 | 스마트21",
+  "tags": [
+    "호텔ESL",
+    "웨딩홀",
+    "뷔페메뉴",
+    "연회안내",
+    "전자명패",
+    "갤러리캡션",
+    "다국어안내"
+  ],
+  "thumb": {
+    "badge": "호텔 · 문화",
+    "lines": [
+      "메뉴 · 일정 표시",
+      "다국어로"
+    ],
+    "hl": [
+      "다국어"
+    ],
+    "sub": "호텔 · 웨딩 · 갤러리 ESL"
+  },
+  "scenes": [
+    {
+      "type": "title",
+      "dur": 6,
+      "kicker": "HOSPITALITY & CULTURE",
+      "head": "연회 일정과 뷔페 메뉴,\n다국어로 바로 바꿉니다",
+      "hl": [
+        "다국어"
+      ],
+      "sub": "호텔 · 웨딩홀 · 갤러리 · 전시장 ESL",
+      "cap": "호텔과 문화시설에서도 ESL을 씁니다"
+    },
+    {
+      "type": "cards",
+      "dur": 10,
+      "kicker": "WHERE",
+      "head": "이렇게 씁니다",
+      "cards": [
+        {
+          "name": "연회장",
+          "lines": [
+            "연회 · 예식 일정"
+          ]
+        },
+        {
+          "name": "레스토랑",
+          "lines": [
+            "뷔페 메뉴 표찰"
+          ]
+        },
+        {
+          "name": "갤러리",
+          "lines": [
+            "작품 캡션"
+          ]
+        }
+      ],
+      "foot": "",
+      "cap": "연회 일정, 뷔페 메뉴, 작품 설명을 종이 대신 전자종이로 표시합니다"
+    },
+    {
+      "type": "feature",
+      "dur": 8,
+      "kicker": "MULTILINGUAL",
+      "name": "다국어",
+      "en": "MULTILINGUAL",
+      "desc": "외국인 손님도\n바로 읽을 수 있게",
+      "points": [
+        "다국어 자동 전환",
+        "인쇄 · 교체 작업 감소"
+      ],
+      "cap": "외국인 손님이 많은 곳은 다국어 표시를 함께 씁니다"
+    },
+    {
+      "type": "cta",
+      "dur": 6,
+      "lines": [
+        "TEL 1899-2021",
+        "제품상담  est.smart21m.co.kr",
+        "ESL 전문관  esl.smart21m.co.kr",
+        "smart21m.co.kr  ·  led.smart21m.co.kr  ·  smart21led.com",
+        "상담시간  평일 10:00 ~ 17:00"
+      ],
+      "cap": "호텔 · 웨딩 ESL 상담은 스마트21, 1899-2021"
+    }
+  ],
+  "description": "호텔·웨딩홀·갤러리에서 ESL로 연회 일정·뷔페 메뉴·작품 캡션을 바꾸는 방법입니다.\n견적·상담 ☎ 1899-2021 / est.smart21m.co.kr\n\n■ 호텔·문화시설 ESL\n· 연회 일정\n· 뷔페 메뉴\n· 작품 캡션\n· 다국어 자동 전환\n\n호텔 · 웨딩홀 · 갤러리 · 전시장\n\nESL 전문관: https://esl.smart21m.co.kr\n\n자료 출처: 스마트21 홈페이지 (smart21m.co.kr · smart21led.com)\n\n#호텔 #ESL #스마트21"
+}
