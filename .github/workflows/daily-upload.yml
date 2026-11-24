@@ -1,0 +1,65 @@
+# 스마트21 유튜브 매일 자동 제작·업로드
+# - 매일 18:30(한국시간) 자동 실행. PC가 꺼져 있어도 GitHub 서버에서 돌아감
+# - Actions 탭 → "유튜브 매일 자동 업로드" → Run workflow 로 바로 실행도 가능
+name: 유튜브 매일 자동 업로드
+
+on:
+  schedule:
+    - cron: "30 9 * * *"        # 09:30 UTC = 18:30 한국시간  ← 시간 바꾸려면 여기
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "가상 실행 (업로드 없이 확인만)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write              # 업로드 기록(upload_result.csv) 저장용
+
+concurrency:
+  group: youtube-upload        # 두 번 겹쳐 실행되지 않게
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 프로그램 설치
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q -r requirements.txt
+
+      - name: 인증 파일 준비 (GitHub Secrets 에서)
+        env:
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_TOKEN: ${{ secrets.YT_TOKEN }}
+        run: |
+          if [ -z "$YT_CLIENT_SECRET" ] || [ -z "$YT_TOKEN" ]; then
+            echo "::error::Secrets 에 YT_CLIENT_SECRET / YT_TOKEN 이 없습니다."; exit 1; fi
+          printf '%s' "$YT_CLIENT_SECRET" > client_secret.json
+          printf '%s' "$YT_TOKEN" > token.json
+
+      - name: 제작 + 업로드
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python cloud_daily.py ${{ inputs.dry_run && '--dry-run' || '' }}
+
+      - name: 업로드 기록 저장
+        if: always()
+        run: |
+          rm -f token.json client_secret.json
+          if [ -n "$(git status --porcelain upload_result.csv)" ]; then
+            git config user.name "smart21-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add upload_result.csv
+            git commit -m "업로드 기록 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+            git push
+          fi

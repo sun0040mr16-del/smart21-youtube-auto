@@ -1,0 +1,7 @@
+# 비밀 파일 — 절대 올리지 않음
+client_secret.json
+token.json
+# 매일 새로 만드는 결과물
+output/
+__pycache__/
+*.pyc
