@@ -92,5 +92,110 @@
       "cap": "사옥 화면 상담은 스마트21, 1899-2021"
     }
   ],
-  "description": "기업 사옥에 쓰는 층별 DID·사내 공지·실적 대시보드와 회의실 ESL 도어사인 구성입니다.\n견적·상담 ☎ 1899-2021 / est.smart21m.co.kr\n\n■ 기업 사옥 화면 구성\n· 로비: LED전광판·DID로 환영 인사·홍보 영상\n· 층별 DID: 층별 안내·사내 공지·실적 대시보드\n· 회의실: ESL 도어사인(예약 일정 연동)\n· 좌석: 자율좌석·좌석 명패\n· CMS로 본사-지점 화면 통합 관리\n\n자료 출처: 스마트21 홈페이지 (smart21m.co.kr · smart21led.com)\n\n#기업사옥 #DID #스마트21"
+  "description": "기업 사옥에 쓰는 층별 DID·사내 공지·실적 대시보드와 회의실 ESL 도어사인 구성입니다.\n견적·상담 ☎ 1899-2021 / est.smart21m.co.kr\n\n■ 기업 사옥 화면 구성\n· 로비: LED전광판·DID로 환영 인사·홍보 영상\n· 층별 DID: 층별 안내·사내 공지·실적 대시보드\n· 회의실: ESL 도어사인(예약 일정 연동)\n· 좌석: 자율좌석·좌석 명패\n· CMS로 본사-지점 화면 통합 관리\n\n자료 출처: 스마트21 홈페이지 (smart21m.co.kr · smart21led.com)\n\n#기업사옥 #DID #스마트21",
+  "film": {
+    "end_sub": "LED전광판 · DID · ESL · CMS",
+    "thumb_photo": "p_dw00.webp",
+    "thumb_focus": [
+      0.6,
+      0.5
+    ],
+    "shots": [
+      {
+        "clip": "did_lobby_kiosk",
+        "dur": 4.0,
+        "in": "fade",
+        "cap": {
+          "text": "로비부터 회의실까지,\n사옥의 모든 화면",
+          "kicker": "기업 사옥"
+        }
+      },
+      {
+        "clip": "led_wave_lobby",
+        "dur": 3.6,
+        "cap": {
+          "text": "LED전광판 · DID",
+          "kicker": "로비",
+          "chips": [
+            "환영 인사 · 홍보"
+          ]
+        }
+      },
+      {
+        "photo": "p_dw00.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "층별 DID · 사내 공지",
+          "kicker": "층별"
+        }
+      },
+      {
+        "photo": "p_edoor.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.12,
+          1.0
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "ESL 도어사인 · 예약 일정 연동",
+          "kicker": "회의실"
+        }
+      },
+      {
+        "photo": "p_ename.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.0,
+          1.1
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "자율좌석 · 좌석 명패",
+          "kicker": "사무실"
+        }
+      },
+      {
+        "clip": "cms_control_room",
+        "dur": 3.0,
+        "cap": {
+          "text": "여러 층과 지점의 화면을\n한 곳에서 관리",
+          "kicker": "CMS",
+          "chips": [
+            "본사-지점 권한",
+            "가로 · 세로 화면",
+            "실시간 원격제어"
+          ]
+        }
+      }
+    ]
+  }
 }

@@ -5,7 +5,7 @@
 하는 일
   1) episodes/*.json 중 '예약시간이 아직 안 지났고, 채널에 아직 없는' 영상만 고름
      (채널에 같은 제목 영상이 이미 있으면 건너뜀 → PC 와 동시에 돌아도 중복 업로드 없음)
-  2) 고른 편만 영상·쇼츠·썸네일 제작 (make_video.py)
+  2) 고른 편만 영상·쇼츠·썸네일 제작 (json 에 "film" 이 있으면 실사형 make_film.py, 없으면 make_video.py)
   3) 예약 공개로 업로드 (youtube_uploader.py) → upload_result.csv 에 기록
 
 직접 실행(테스트):  python cloud_daily.py --dry-run   ← 업로드 없이 무엇을 올릴지만 표시
@@ -22,7 +22,8 @@ from zoneinfo import ZoneInfo
 BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 
-import make_video as MV          # noqa: E402  영상 제작기
+import make_video as MV          # noqa: E402  영상 제작기(기본형: 슬라이드)
+import make_film as MF           # noqa: E402  영상 제작기(실사형: 2026-11-25~)
 import youtube_uploader as UP    # noqa: E402  업로더
 
 # ─────────────────────────────────────────────
@@ -175,13 +176,22 @@ def render(rows):
         target = out / name
         if target.exists():
             continue
+        film = bool(ep.get("film"))                    # "film" 이 있으면 실사형 제작기(make_film.py)
+        kind = "실사형" if film else "기본형"
         if name.endswith("_쇼츠.mp4"):
-            print(f"[제작] 쇼츠  {name}", flush=True)
-            MV.render_video(ep, str(target), vertical=True)
+            print(f"[제작] 쇼츠({kind})  {name}", flush=True)
+            if film:
+                MF.render_episode(ep, str(target), vertical=True)
+            else:
+                MV.render_video(ep, str(target), vertical=True)
         else:
-            print(f"[제작] 본편  {name}", flush=True)
-            MV.render_thumb(ep, str(out / (ep["file"] + ".jpg")))
-            MV.render_video(ep, str(target))
+            print(f"[제작] 본편({kind})  {name}", flush=True)
+            if film:
+                MF.render_thumb(ep, str(out / (ep["file"] + ".jpg")))
+                MF.render_episode(ep, str(target))
+            else:
+                MV.render_thumb(ep, str(out / (ep["file"] + ".jpg")))
+                MV.render_video(ep, str(target))
 
 
 def to_items(rows, full_ids=()):

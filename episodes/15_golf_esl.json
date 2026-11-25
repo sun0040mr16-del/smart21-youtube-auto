@@ -96,5 +96,128 @@
       "cap": "골프장 ESL 상담은 스마트21, 1899-2021"
     }
   ],
-  "description": "골프장에서 ESL로 카트 태그·락커 명패·테이블 사인을 예약 정보에 맞춰 표시하는 방법입니다.\n견적·상담 ☎ 1899-2021 / est.smart21m.co.kr\n\n■ 골프장 ESL 활용\n· 카트 동반자 태그 — 예약 정보로 자동 표시\n· 락커 명패\n· 테이블 사인\n· 프로숍 가격표\n\n· 배선 공사 없이 설치\n· 예약 시스템 연동 여부는 고객 시스템 확인 후 결정\n\nESL 전문관: https://esl.smart21m.co.kr\n\n자료 출처: 스마트21 홈페이지 (smart21m.co.kr · smart21led.com)\n\n#골프장 #ESL #스마트21"
+  "description": "골프장에서 ESL로 카트 태그·락커 명패·테이블 사인을 예약 정보에 맞춰 표시하는 방법입니다.\n견적·상담 ☎ 1899-2021 / est.smart21m.co.kr\n\n■ 골프장 ESL 활용\n· 카트 동반자 태그 — 예약 정보로 자동 표시\n· 락커 명패\n· 테이블 사인\n· 프로숍 가격표\n\n· 배선 공사 없이 설치\n· 예약 시스템 연동 여부는 고객 시스템 확인 후 결정\n\nESL 전문관: https://esl.smart21m.co.kr\n\n자료 출처: 스마트21 홈페이지 (smart21m.co.kr · smart21led.com)\n\n#골프장 #ESL #스마트21",
+  "film": {
+    "end_sub": "골프장 ESL · 카트 태그 · 락커 명패",
+    "end_extra": "ESL 전문관  esl.smart21m.co.kr",
+    "thumb_photo": "pano_cart.webp",
+    "thumb_focus": [
+      0.6,
+      0.5
+    ],
+    "shots": [
+      {
+        "photo": "pano_cart.webp",
+        "dur": 3.8,
+        "zoom": [
+          1.08,
+          1.08
+        ],
+        "from": [
+          0.42,
+          0.5
+        ],
+        "to": [
+          0.58,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "카트 태그와 락커 명패,\n예약 정보로 자동 표시",
+          "kicker": "골프장 ESL"
+        }
+      },
+      {
+        "photo": "pano_assem.webp",
+        "dur": 3.6,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "동반자 이름 태그",
+          "kicker": "카트"
+        }
+      },
+      {
+        "photo": "p_ename.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.12,
+          1.0
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "락커 명패",
+          "kicker": "락커"
+        }
+      },
+      {
+        "photo": "p_eprice.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "가격표",
+          "kicker": "프로숍"
+        }
+      },
+      {
+        "clip": "esl_laptop_update",
+        "dur": 3.6,
+        "cap": {
+          "text": "같은 관리 프로그램으로 운영"
+        }
+      },
+      {
+        "photo": "pano_cart.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.0,
+          1.15
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.4
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "배선 공사 없이 설치",
+          "chips": [
+            "예약 시스템 연동은 고객 시스템 확인 후 결정"
+          ]
+        }
+      }
+    ]
+  }
 }

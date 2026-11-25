@@ -27,3 +27,12 @@ Actions 탭 → **유튜브 매일 자동 업로드** → Run workflow. "가상 
 ## 하루 1편 공개 모드 (2026-11-25~)
 `cloud_daily.py` 의 `DAILY_MODE = True` 이면 본편·쇼츠를 원래 순서대로 **매일 19:00 1편씩** 공개합니다.
 이미 예약 업로드된 영상의 공개시각도 자동으로 이 일정에 맞춰 바꿉니다. 원래 월·수·금 일정으로 돌리려면 `False` 로.
+
+## 실사형 영상 (2026-11-25~)
+`episodes/*.json` 에 `"film"` 항목이 있는 편은 슬라이드 대신 **실사형**(`make_film.py`)으로 만듭니다.
+- 소재: `assets/clips` (회사 4K 홍보영상에서 글자 없는 장면만 잘라낸 클립 23개, 목록은 `assets/clips/clip_list.py`), `assets/photos` (홈페이지 제품 사진)
+- 사진 카메라 무빙 · 영화 톤 색보정 · 하단 작은 자막 · 실제 로고 엔딩 · 자체 작곡 음악(`film_music.py`)
+- 쇼츠는 위 제목 · 가운데 실사 · 아래 자막의 세로 화면
+- 구성 수정: `tools/add_film_specs.py` 에서 장면·자막을 고치고 `python tools/add_film_specs.py` 실행
+- `"film"` 이 없는 편(투명·플렉시블·커스텀 LED, 생활 팁)은 기존 방식 그대로
+- 직접 확인: `python make_film.py episodes/07_outdoor_led.json` (`--short` 를 붙이면 쇼츠)
