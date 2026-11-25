@@ -29,7 +29,14 @@ import youtube_uploader as UP    # noqa: E402  업로더
 # 설정  ← 여기를 바꾸면 됨
 # ─────────────────────────────────────────────
 MAX_UPLOADS_PER_RUN = 6      # 하루에 올릴 최대 건수 (유튜브 API 하루 한도 약 6건)
-MIN_LEAD_HOURS = 2           # 예약시간이 지금부터 이 시간 이내면 올리지 않음 (너무 촉박)
+MIN_LEAD_HOURS = 0.5         # 예약시간이 지금부터 이 시간 이내면 예약 대신 바로 공개
+# 하루 1편 공개 모드 (2026-11-25 사장님 요청: "당분간 1일 1건")  ← 여기를 바꾸면 됨
+#   True  : 모든 영상(본편·쇼츠)을 원래 순서대로 하루 1편씩, 아래 시작일부터 매일 PUBLISH_TIME 에 공개
+#   False : episodes json 에 적힌 원래 예약시간(월·수·금) 그대로 공개
+DAILY_MODE = True
+DAILY_START = "2026-11-25"   # 하루 1편 공개 시작일
+DAILY_TIME = "19:00"         # 매일 공개 시각 (한국시간)
+DAILY_PER_DAY = 1            # 하루 공개 편수
 KST = ZoneInfo("Asia/Seoul")
 
 
@@ -39,16 +46,57 @@ def clean_title(t):
 
 
 def channel_titles(yt):
-    """채널에 이미 올라간 영상 제목 전체 (비공개·예약 영상 포함)"""
+    """채널에 이미 올라간 영상 {제목: 영상ID} (비공개·예약 영상 포함)"""
     ch = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]
     uploads = ch["contentDetails"]["relatedPlaylists"]["uploads"]
-    titles, token = set(), None
+    titles, token = {}, None
     while True:
         r = yt.playlistItems().list(part="snippet", playlistId=uploads, maxResults=50, pageToken=token).execute()
-        titles |= {clean_title(i["snippet"]["title"]) for i in r.get("items", [])}
+        for i in r.get("items", []):
+            titles[clean_title(i["snippet"]["title"])] = i["snippet"]["resourceId"]["videoId"]
         token = r.get("nextPageToken")
         if not token:
             return titles
+
+
+def daily_slots(rows):
+    """하루 1편 모드: 원래 예약 순서대로 줄을 세워 DAILY_START 부터 하루 DAILY_PER_DAY 편씩 공개시각 배정"""
+    start = dt.datetime.strptime(DAILY_START + " " + DAILY_TIME, "%Y-%m-%d %H:%M")
+    order = sorted(range(len(rows)), key=lambda i: (rows[i]["예약시간"].strip(), i))
+    for k, i in enumerate(order):
+        rows[i]["예약시간"] = (start + dt.timedelta(days=k // DAILY_PER_DAY)).strftime("%Y-%m-%d %H:%M")
+
+
+def reschedule(yt, rows, existing, now, dry):
+    """이미 올라간 예약(비공개) 영상의 공개시각을 새 일정으로 바꿈. 시각이 지났으면 바로 공개"""
+    want = {}
+    for r in rows:
+        vid = existing.get(clean_title(r["제목"]))
+        if vid:
+            want[vid] = (r["예약시간"], r["제목"])
+    done = []
+    ids = list(want)
+    for n in range(0, len(ids), 50):
+        res = yt.videos().list(part="status", id=",".join(ids[n:n + 50])).execute()
+        for v in res.get("items", []):
+            st = v["status"]
+            if st.get("privacyStatus") != "private" or not st.get("publishAt"):
+                continue                        # 이미 공개됐거나, 일부러 비공개로 둔 영상은 건드리지 않음
+            local, title = want[v["id"]]
+            when = dt.datetime.strptime(local, "%Y-%m-%d %H:%M").replace(tzinfo=KST)
+            new = {"privacyStatus": "private", "selfDeclaredMadeForKids": st.get("selfDeclaredMadeForKids", False)}
+            if when <= now + dt.timedelta(minutes=20):
+                new["privacyStatus"] = "public"
+                label = "바로 공개"
+            else:
+                new["publishAt"] = when.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+                if st["publishAt"].startswith(new["publishAt"][:16]):
+                    continue                    # 이미 새 일정과 같음
+                label = f"공개시각 → {local}"
+            if not dry:
+                yt.videos().update(part="status", body={"id": v["id"], "status": new}).execute()
+            done.append(f"  - {label}  {title}")
+    return done
 
 
 def full_playlist_ids(yt):
@@ -91,6 +139,8 @@ def plan_rows(eps, existing, now):
     MV.write_upload_csv(eps, str(tmp))           # 제작기와 똑같은 규칙으로 제목·설명·예약시간 생성
     with open(tmp, encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
+    if DAILY_MODE:
+        daily_slots(rows)
     by_file = {}
     for ep in eps:
         by_file[MV.UPLOAD_VIDEO_PREFIX + ep["file"] + ".mp4"] = ep
@@ -102,13 +152,15 @@ def plan_rows(eps, existing, now):
         if clean_title(r["제목"]) in existing:
             continue                                   # 이미 채널에 있음
         if when <= now + dt.timedelta(hours=MIN_LEAD_HOURS):
-            skipped_past.append(r)                     # 예약시간 지남 → 사람이 확인
-            continue
+            if not DAILY_MODE:
+                skipped_past.append(r)                 # 예약시간 지남 → 사람이 확인
+                continue
+            r["예약시간"], r["공개설정"] = "", "공개"   # 하루 1편 모드: 공개 차례가 지났으면 바로 공개로 올림
         r["_when"] = when
         r["_ep"] = by_file[r["파일"]]
         todo.append(r)
     todo.sort(key=lambda r: r["_when"])
-    return todo, skipped_past
+    return todo, skipped_past, rows
 
 
 def render(rows):
@@ -161,13 +213,19 @@ def main():
     yt = UP.get_youtube()
     existing = channel_titles(yt)
     eps = load_episodes()
-    todo, past = plan_rows(eps, existing, now)
+    todo, past, rows = plan_rows(eps, existing, now)
     batch = todo[:MAX_UPLOADS_PER_RUN]
+    moved = reschedule(yt, rows, existing, now, dry) if DAILY_MODE else []
 
     lines = [f"## 스마트21 유튜브 자동 업로드 — {now:%Y-%m-%d %H:%M} (한국시간)",
              f"- 채널에 있는 영상: {len(existing)}개 / 남은 예약 대기: {len(todo)}건 / 오늘 처리: {len(batch)}건"]
+    if DAILY_MODE:
+        lines.insert(1, f"- 하루 {DAILY_PER_DAY}편 공개 모드: {DAILY_START}부터 매일 {DAILY_TIME}")
     for r in batch:
-        lines.append(f"  - {r['예약시간']}  {r['제목']}")
+        lines.append(f"  - {r['예약시간'] or '바로 공개'}  {r['제목']}")
+    if moved:
+        lines.append(f"- 이미 올린 예약 영상 일정 조정 {len(moved)}건:")
+        lines += moved
     if past:
         lines.append(f"- ⚠ 예약시간이 지났는데 채널에 없는 영상 {len(past)}건 (예약시간을 고쳐야 올라감):")
         lines += [f"  - {r['예약시간']}  {r['제목']}" for r in past]
