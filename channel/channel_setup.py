@@ -118,7 +118,7 @@ def upload_trailer(yt, vids, pls):
     log(f"  예고편 업로드 완료: https://youtu.be/{vid}")
     if TRAILER_THUMB.exists():
         safe("예고편 썸네일", lambda: yt.thumbnails().set(videoId=vid, media_body=str(TRAILER_THUMB)).execute())
-    p = find_playlist(pls, "회사소개")
+    p = find_playlist(pls, "회사·제품 소개")
     if p:
         safe("예고편 → 회사소개 재생목록", lambda: yt.playlistItems().insert(part="snippet", body={"snippet": {
             "playlistId": p["id"], "position": 0, "resourceId": {"kind": "youtube#video", "videoId": vid}}}).execute())
