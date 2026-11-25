@@ -5,3 +5,6 @@ token.json
 output/
 __pycache__/
 *.pyc
+
+# trailer.mp4 는 저장소에 두지 않음(용량). 예고편 업로드가 필요할 때만 잠시 넣고 실행
+channel/trailer.mp4
