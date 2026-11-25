@@ -67,6 +67,9 @@ def daily_slots(rows):
         rows[i]["예약시간"] = (start + dt.timedelta(days=k // DAILY_PER_DAY)).strftime("%Y-%m-%d %H:%M")
 
 
+STATUS_COUNT = {}
+
+
 def reschedule(yt, rows, existing, now, dry):
     """이미 올라간 예약(비공개) 영상의 공개시각을 새 일정으로 바꿈. 시각이 지났으면 바로 공개"""
     want = {}
@@ -80,6 +83,7 @@ def reschedule(yt, rows, existing, now, dry):
         res = yt.videos().list(part="status", id=",".join(ids[n:n + 50])).execute()
         for v in res.get("items", []):
             st = v["status"]
+            STATUS_COUNT[st.get("privacyStatus")] = STATUS_COUNT.get(st.get("privacyStatus"), 0) + 1
             if st.get("privacyStatus") != "private" or not st.get("publishAt"):
                 continue                        # 이미 공개됐거나, 일부러 비공개로 둔 영상은 건드리지 않음
             local, title = want[v["id"]]
@@ -223,6 +227,8 @@ def main():
         lines.insert(1, f"- 하루 {DAILY_PER_DAY}편 공개 모드: {DAILY_START}부터 매일 {DAILY_TIME}")
     for r in batch:
         lines.append(f"  - {r['예약시간'] or '바로 공개'}  {r['제목']}")
+    if STATUS_COUNT:
+        lines.append(f"- 올라간 영상 상태: 공개 {STATUS_COUNT.get('public', 0)} / 예약·비공개 {STATUS_COUNT.get('private', 0)}")
     if moved:
         lines.append(f"- 이미 올린 예약 영상 일정 조정 {len(moved)}건:")
         lines += moved
