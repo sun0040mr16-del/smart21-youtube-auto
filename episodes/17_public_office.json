@@ -85,5 +85,122 @@
       "cap": "공공기관 화면 상담은 스마트21, 1899-2021"
     }
   ],
-  "description": "공공기관·관공서 민원실부터 홍보관까지 화면 구성을 정리했습니다.\n견적·상담 ☎ 1899-2021 / est.smart21m.co.kr\n\n■ 공공기관 화면 구성\n· LED전광판 · DID · 안내 키오스크\n· 민원 대기 안내, 정책 홍보, 재난·비상 안내\n· 폐쇄망(내부망) 기관용 CMS-LITE\n\n■ 구매\n· 나라장터(조달청 MAS) 등록 제품으로 구매 절차 간단\n· 규격서·준공 서류 지원\n\n자료 출처: 스마트21 홈페이지 (smart21m.co.kr · smart21led.com)\n\n#관공서전광판 #공공기관DID #스마트21"
+  "description": "공공기관·관공서 민원실부터 홍보관까지 화면 구성을 정리했습니다.\n견적·상담 ☎ 1899-2021 / est.smart21m.co.kr\n\n■ 공공기관 화면 구성\n· LED전광판 · DID · 안내 키오스크\n· 민원 대기 안내, 정책 홍보, 재난·비상 안내\n· 폐쇄망(내부망) 기관용 CMS-LITE\n\n■ 구매\n· 나라장터(조달청 MAS) 등록 제품으로 구매 절차 간단\n· 규격서·준공 서류 지원\n\n자료 출처: 스마트21 홈페이지 (smart21m.co.kr · smart21led.com)\n\n#관공서전광판 #공공기관DID #스마트21",
+  "film": {
+    "end_sub": "LED전광판 · DID · 안내 키오스크 · CMS-LITE",
+    "thumb_photo": "p_dstand.webp",
+    "thumb_focus": [
+      0.6,
+      0.5
+    ],
+    "shots": [
+      {
+        "clip": "did_lobby_kiosk",
+        "dur": 4.0,
+        "in": "fade",
+        "cap": {
+          "text": "민원실부터 홍보관까지,\n기관 안내를 화면으로",
+          "kicker": "공공기관"
+        }
+      },
+      {
+        "photo": "p_dstand.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "민원 대기 안내 DID",
+          "kicker": "민원실"
+        }
+      },
+      {
+        "clip": "led_wave_lobby",
+        "dur": 3.6,
+        "cap": {
+          "text": "정책 홍보 LED전광판",
+          "kicker": "로비 · 홍보관"
+        }
+      },
+      {
+        "photo": "p_kns03.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.12,
+          1.0
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "안내 키오스크 · 길찾기",
+          "kicker": "안내"
+        }
+      },
+      {
+        "photo": "p_dbig.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.0,
+          1.1
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "재난 · 비상 안내 화면",
+          "kicker": "운영"
+        }
+      },
+      {
+        "clip": "cms_control_room",
+        "dur": 3.0,
+        "cap": {
+          "text": "내부망 기관은 폐쇄망 전용 CMS-LITE",
+          "kicker": "CMS-LITE"
+        }
+      },
+      {
+        "photo": "pano_archive.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.0,
+          1.15
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "나라장터 등록 제품으로\n구매 절차가 간단합니다",
+          "kicker": "나라장터"
+        }
+      }
+    ]
+  }
 }

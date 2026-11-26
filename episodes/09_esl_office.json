@@ -89,5 +89,152 @@
       "cap": "전자명패 상담은 스마트21, 1899-2021"
     }
   ],
-  "music": "bright"
+  "music": "bright",
+  "film": {
+    "end_sub": "전자명패 · 도어사인 · 전자 사원증",
+    "end_extra": "ESL 전문관  esl.smart21m.co.kr",
+    "thumb_photo": "p_ename.webp",
+    "thumb_focus": [
+      0.62,
+      0.55
+    ],
+    "shots": [
+      {
+        "photo": "p_ename.webp",
+        "dur": 4.0,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.55,
+          0.52
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "명패와 표찰을\n종이 대신 전자종이로",
+          "kicker": "ESL · 전자명패"
+        }
+      },
+      {
+        "photo": "p_edoor.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.12,
+          1.0
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "회의실 도어사인",
+          "kicker": "OFFICE",
+          "chips": [
+            "예약 일정과 맞춰 갱신"
+          ]
+        }
+      },
+      {
+        "photo": "p_ebadge.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.0,
+          1.1
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "자율좌석 · 부서 명패 · 전자 사원증",
+          "kicker": "OFFICE"
+        }
+      },
+      {
+        "photo": "p_egw.webp",
+        "dur": 3.6,
+        "zoom": [
+          1.0,
+          1.14
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "인사이동 · 회의실 예약이 바뀌면\n표시도 함께 바뀝니다"
+        }
+      },
+      {
+        "photo": "pano_slobby.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.0,
+          1.1
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "교실 · 민원창구 · 회의실 표찰",
+          "kicker": "기관 · 학교"
+        }
+      },
+      {
+        "clip": "esl_laptop_update",
+        "dur": 3.8,
+        "cap": {
+          "text": "표찰을 다시 인쇄하지 않아도 됩니다"
+        }
+      },
+      {
+        "photo": "p_dw00w.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.0,
+          1.1
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "연동 범위는\n고객 시스템 확인 후 결정합니다",
+          "kicker": "NOTE",
+          "chips": [
+            "배선 공사 없이 설치"
+          ]
+        }
+      }
+    ]
+  }
 }

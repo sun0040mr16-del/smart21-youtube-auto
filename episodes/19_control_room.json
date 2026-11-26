@@ -75,5 +75,92 @@
       "cap": "관제실 LED 상담은 스마트21, 1899-2021"
     }
   ],
-  "description": "관제실·상황실 LED전광판을 고를 때 보는 COB 패키징과 16:9 프론트 서비스 캐비닛입니다.\n견적·상담 ☎ 1899-2021 / est.smart21m.co.kr\n\n■ 관제실 LED 선택 포인트\n· 가까이서 오래 봄 → 미세 피치 · COB(근거리 초고화질, 깊은 검정)\n· 영상 비율 그대로 → 16:9 캐비닛 640×360 (P2.5 · 15×15 = 4K)\n· 벽에 붙여 설치 → 프론트 서비스(앞에서 부품 교체)\n· CMS로 화면 원격 관리\n\n※ 일반 사양이며 최종 사양은 모델 선정 후 사양서로 안내합니다.\n\n자료 출처: 스마트21 홈페이지 (smart21m.co.kr · smart21led.com)\n\n#관제실LED #COB #스마트21"
+  "description": "관제실·상황실 LED전광판을 고를 때 보는 COB 패키징과 16:9 프론트 서비스 캐비닛입니다.\n견적·상담 ☎ 1899-2021 / est.smart21m.co.kr\n\n■ 관제실 LED 선택 포인트\n· 가까이서 오래 봄 → 미세 피치 · COB(근거리 초고화질, 깊은 검정)\n· 영상 비율 그대로 → 16:9 캐비닛 640×360 (P2.5 · 15×15 = 4K)\n· 벽에 붙여 설치 → 프론트 서비스(앞에서 부품 교체)\n· CMS로 화면 원격 관리\n\n※ 일반 사양이며 최종 사양은 모델 선정 후 사양서로 안내합니다.\n\n자료 출처: 스마트21 홈페이지 (smart21m.co.kr · smart21led.com)\n\n#관제실LED #COB #스마트21",
+  "film": {
+    "end_sub": "관제실 LED전광판",
+    "end_note": "※ 일반 사양이며 최종 사양은 사양서 기준",
+    "thumb_photo": "p_in.webp",
+    "thumb_focus": [
+      0.5,
+      0.5
+    ],
+    "shots": [
+      {
+        "clip": "cms_control_room",
+        "dur": 3.6,
+        "in": "fade",
+        "cap": {
+          "text": "관제실 LED전광판,\n세 가지만 보세요",
+          "kicker": "관제실"
+        }
+      },
+      {
+        "photo": "p_in.webp",
+        "dur": 3.6,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "가까이서, 오래,\n잘리지 않게 보는 화면"
+        }
+      },
+      {
+        "clip": "factory_glove_module",
+        "dur": 2.6,
+        "cap": {
+          "text": "COB 미세 피치",
+          "kicker": "01 · COB",
+          "chips": [
+            "근거리 초고화질",
+            "깊은 검정"
+          ]
+        }
+      },
+      {
+        "clip": "led_auditorium",
+        "dur": 3.4,
+        "cap": {
+          "text": "16:9 캐비닛 640×360",
+          "kicker": "02 · 16:9",
+          "chips": [
+            "영상 비율 그대로",
+            "4K 구성"
+          ]
+        }
+      },
+      {
+        "clip": "factory_worker",
+        "dur": 3.0,
+        "cap": {
+          "text": "벽에 붙여 설치 · 앞에서 교체",
+          "kicker": "03 · 프론트 서비스"
+        }
+      },
+      {
+        "clip": "led_lobby_wall",
+        "dur": 2.6,
+        "cap": {
+          "text": "P2.5 캐비닛 15×15 = 4K 해상도",
+          "kicker": "4K"
+        }
+      },
+      {
+        "clip": "design_3d_cad",
+        "dur": 2.8,
+        "cap": {
+          "text": "입력 신호와 화면 분할까지\n함께 설계합니다",
+          "kicker": "NOTE"
+        }
+      }
+    ]
+  }
 }

@@ -84,5 +84,100 @@
       "cap": "스마트21, 1899-2021"
     }
   ],
-  "music": "ballad"
+  "music": "ballad",
+  "film": {
+    "end_sub": "기획 · 설계 · 생산 · 시공 · 운영",
+    "thumb_photo": "s_fac.webp",
+    "thumb_focus": [
+      0.6,
+      0.5
+    ],
+    "shots": [
+      {
+        "clip": "factory_led_module",
+        "dur": 4.4,
+        "in": "fade",
+        "cap": {
+          "text": "상담부터 운영까지,\n책임이 나뉘지 않습니다",
+          "kicker": "원스톱"
+        }
+      },
+      {
+        "clip": "design_3d_cad",
+        "dur": 2.8,
+        "cap": {
+          "text": "3D 시뮬레이션으로 설계합니다",
+          "kicker": "설계 · 견적"
+        }
+      },
+      {
+        "clip": "factory_assembly",
+        "dur": 3.6,
+        "cap": {
+          "text": "광주 · 시흥 자체 공장",
+          "kicker": "생산 · 검사"
+        }
+      },
+      {
+        "clip": "factory_glove_module",
+        "dur": 2.6,
+        "cap": {
+          "text": "입고 검사 · 조립 · 색 보정"
+        }
+      },
+      {
+        "photo": "s_fac.webp",
+        "dur": 3.6,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "장시간 에이징 후 출하 검사",
+          "chips": [
+            "에이징 = 출하 전 장시간 켜 두고 확인"
+          ]
+        }
+      },
+      {
+        "clip": "led_wave_lobby",
+        "dur": 3.6,
+        "cap": {
+          "text": "정보통신공사 면허로 직접 시공",
+          "kicker": "시공"
+        }
+      },
+      {
+        "clip": "cms_control_room",
+        "dur": 3.0,
+        "cap": {
+          "text": "자체 CMS · 원격 점검 · A/S",
+          "kicker": "운영"
+        }
+      },
+      {
+        "clip": "led_galaxy_concert",
+        "dur": 4.0,
+        "in": "fade",
+        "cap": {
+          "text": "디지털 사이니지를 직접 개발해 왔습니다",
+          "kicker": "SINCE 2010",
+          "chips": [
+            "벤처기업 인증",
+            "ISO 9001 · 14001",
+            "기업부설연구소"
+          ]
+        }
+      }
+    ]
+  }
 }

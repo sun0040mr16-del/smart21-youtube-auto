@@ -68,5 +68,88 @@
       "cap": "A/S 문의는 스마트21, 1899-2021"
     }
   ],
-  "description": "설치 후 운영까지: 스마트21 A/S 온라인 접수와 원격 점검·유지보수 안내입니다.\n견적·상담 ☎ 1899-2021 / est.smart21m.co.kr\n\n■ 설치 후 지원\n· A/S 온라인 접수 — 고장 증상만 선택하면 접수\n· 원격 점검 · 유지보수\n· 자체 CMS로 원격 관리\n· 교육 지원\n\n■ 직접 만들기 때문에\n광주·시흥 자체 공장 생산, 정보통신공사 면허로 직접 시공\n\n자료 출처: 스마트21 홈페이지 (smart21m.co.kr · smart21led.com)\n\n#LED전광판AS #유지보수 #스마트21"
+  "description": "설치 후 운영까지: 스마트21 A/S 온라인 접수와 원격 점검·유지보수 안내입니다.\n견적·상담 ☎ 1899-2021 / est.smart21m.co.kr\n\n■ 설치 후 지원\n· A/S 온라인 접수 — 고장 증상만 선택하면 접수\n· 원격 점검 · 유지보수\n· 자체 CMS로 원격 관리\n· 교육 지원\n\n■ 직접 만들기 때문에\n광주·시흥 자체 공장 생산, 정보통신공사 면허로 직접 시공\n\n자료 출처: 스마트21 홈페이지 (smart21m.co.kr · smart21led.com)\n\n#LED전광판AS #유지보수 #스마트21",
+  "film": {
+    "end_sub": "A/S 온라인 접수 · 원격 점검",
+    "end_extra": "A/S 접수  as.smart21m.co.kr",
+    "thumb_photo": "s_fac.webp",
+    "thumb_focus": [
+      0.55,
+      0.5
+    ],
+    "shots": [
+      {
+        "clip": "led_wave_building",
+        "dur": 4.2,
+        "in": "fade",
+        "cap": {
+          "text": "설치한 날부터\n운영이 시작됩니다",
+          "kicker": "A/S · 유지보수"
+        }
+      },
+      {
+        "clip": "design_3d_cad",
+        "dur": 2.8,
+        "cap": {
+          "text": "홈페이지에서 고장 증상만 선택하면 접수",
+          "kicker": "A/S 접수",
+          "chips": [
+            "as.smart21m.co.kr"
+          ]
+        }
+      },
+      {
+        "clip": "cms_control_room",
+        "dur": 3.0,
+        "cap": {
+          "text": "원격 점검 · 자체 CMS 원격 관리",
+          "kicker": "원격"
+        }
+      },
+      {
+        "photo": "pano_slobby.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "운영 교육",
+          "kicker": "교육"
+        }
+      },
+      {
+        "clip": "factory_assembly",
+        "dur": 3.6,
+        "cap": {
+          "text": "광주 · 시흥",
+          "kicker": "자체 공장"
+        }
+      },
+      {
+        "clip": "led_wave_lobby",
+        "dur": 3.6,
+        "cap": {
+          "text": "정보통신공사 면허",
+          "kicker": "직접 시공"
+        }
+      },
+      {
+        "clip": "factory_worker",
+        "dur": 2.8,
+        "cap": {
+          "text": "만든 회사가\n직접 시공하고 관리합니다"
+        }
+      }
+    ]
+  }
 }

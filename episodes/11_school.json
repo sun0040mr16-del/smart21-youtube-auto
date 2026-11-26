@@ -103,5 +103,149 @@
       "cap": "학교 화면 상담은 스마트21, 1899-2021"
     }
   ],
-  "music": "bright"
+  "music": "bright",
+  "film": {
+    "end_sub": "학교장터(S2B) 등록 제품",
+    "thumb_photo": "p_outh.webp",
+    "thumb_focus": [
+      0.55,
+      0.5
+    ],
+    "shots": [
+      {
+        "photo": "p_outh.webp",
+        "dur": 3.8,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "정문부터 강당까지,\n학교에 필요한 화면",
+          "kicker": "학교 · 교육"
+        }
+      },
+      {
+        "clip": "led_auditorium",
+        "dur": 3.6,
+        "cap": {
+          "text": "대형 벽면 SMD LED",
+          "kicker": "강당 · 체육관",
+          "chips": [
+            "램프 단위 수리"
+          ]
+        }
+      },
+      {
+        "photo": "p_dw00.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.0,
+          1.1
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "GOB LED · DID",
+          "kicker": "복도 · 로비",
+          "chips": [
+            "충격에 강한 표면"
+          ]
+        }
+      },
+      {
+        "photo": "p_edoor.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.1,
+          1.0
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "ESL 표찰",
+          "kicker": "교실 · 교무실",
+          "chips": [
+            "학사 일정 반영"
+          ]
+        }
+      },
+      {
+        "clip": "cms_control_room",
+        "dur": 3.0,
+        "cap": {
+          "text": "공지와 학사일정을 원격으로",
+          "kicker": "CMS",
+          "chips": [
+            "학교별 공지",
+            "교육청 일괄 공지"
+          ]
+        }
+      },
+      {
+        "photo": "p_dbigw.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.0,
+          1.1
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "재난 · 방송 연동 시\n긴급 화면 전환"
+        }
+      },
+      {
+        "photo": "pano_archive.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.0,
+          1.15
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "학교장터에서 바로 구매",
+          "kicker": "학교장터",
+          "chips": [
+            "규격서 · 준공 서류 준비"
+          ]
+        }
+      }
+    ]
+  }
 }

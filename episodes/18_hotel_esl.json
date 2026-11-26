@@ -91,5 +91,116 @@
       "cap": "호텔 · 웨딩 ESL 상담은 스마트21, 1899-2021"
     }
   ],
-  "description": "호텔·웨딩홀·갤러리에서 ESL로 연회 일정·뷔페 메뉴·작품 캡션을 바꾸는 방법입니다.\n견적·상담 ☎ 1899-2021 / est.smart21m.co.kr\n\n■ 호텔·문화시설 ESL\n· 연회 일정\n· 뷔페 메뉴\n· 작품 캡션\n· 다국어 자동 전환\n\n호텔 · 웨딩홀 · 갤러리 · 전시장\n\nESL 전문관: https://esl.smart21m.co.kr\n\n자료 출처: 스마트21 홈페이지 (smart21m.co.kr · smart21led.com)\n\n#호텔 #ESL #스마트21"
+  "description": "호텔·웨딩홀·갤러리에서 ESL로 연회 일정·뷔페 메뉴·작품 캡션을 바꾸는 방법입니다.\n견적·상담 ☎ 1899-2021 / est.smart21m.co.kr\n\n■ 호텔·문화시설 ESL\n· 연회 일정\n· 뷔페 메뉴\n· 작품 캡션\n· 다국어 자동 전환\n\n호텔 · 웨딩홀 · 갤러리 · 전시장\n\nESL 전문관: https://esl.smart21m.co.kr\n\n자료 출처: 스마트21 홈페이지 (smart21m.co.kr · smart21led.com)\n\n#호텔 #ESL #스마트21",
+  "film": {
+    "end_sub": "호텔 · 웨딩 · 문화시설 ESL",
+    "end_extra": "ESL 전문관  esl.smart21m.co.kr",
+    "thumb_photo": "pano_banquet.webp",
+    "thumb_focus": [
+      0.6,
+      0.6
+    ],
+    "shots": [
+      {
+        "photo": "pano_banquet.webp",
+        "dur": 4.0,
+        "zoom": [
+          1.0,
+          1.1
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "연회 일정과 뷔페 메뉴,\n다국어로 바로 바꿉니다",
+          "kicker": "호텔 · 문화"
+        }
+      },
+      {
+        "photo": "pano_banquet.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.25,
+          1.15
+        ],
+        "from": [
+          0.5,
+          0.75
+        ],
+        "to": [
+          0.45,
+          0.7
+        ],
+        "cap": {
+          "text": "연회 · 예식 일정 안내",
+          "kicker": "연회장"
+        }
+      },
+      {
+        "photo": "p_eprice.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "뷔페 메뉴 표찰",
+          "kicker": "레스토랑"
+        }
+      },
+      {
+        "clip": "esl_laptop_update",
+        "dur": 3.6,
+        "cap": {
+          "text": "외국인 손님도 바로 읽을 수 있게",
+          "kicker": "다국어",
+          "chips": [
+            "다국어 자동 전환"
+          ]
+        }
+      },
+      {
+        "clip": "esl_fruit_tags",
+        "dur": 3.4,
+        "cap": {
+          "text": "종이 대신 전자종이로 표시합니다"
+        }
+      },
+      {
+        "photo": "p_edoor.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.0,
+          1.1
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "인쇄 · 교체 작업을 줄입니다"
+        }
+      }
+    ]
+  }
 }

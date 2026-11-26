@@ -97,5 +97,153 @@
       "cap": "CMS 상담은 스마트21, 1899-2021"
     }
   ],
-  "music": "tech"
+  "music": "tech",
+  "film": {
+    "end_sub": "자체 개발 CMS · 폐쇄망 CMS-LITE",
+    "thumb_photo": "p_in.webp",
+    "thumb_focus": [
+      0.6,
+      0.5
+    ],
+    "shots": [
+      {
+        "clip": "cms_control_room",
+        "dur": 3.4,
+        "in": "fade",
+        "cap": {
+          "text": "여러 곳의 화면을\n한 곳에서 바꿉니다",
+          "kicker": "CMS"
+        }
+      },
+      {
+        "photo": "p_in.webp",
+        "dur": 3.6,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "사무실 PC에서\n화면 내용을 한 번에 바꾸는 프로그램"
+        }
+      },
+      {
+        "clip": "design_3d_cad",
+        "dur": 2.8,
+        "cap": {
+          "text": "스마트21이 직접 개발한 송출 프로그램",
+          "kicker": "자체 개발",
+          "chips": [
+            "기능 · 화면 · 권한 맞춤 개발"
+          ]
+        }
+      },
+      {
+        "photo": "p_dw00.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.12,
+          1.0
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "재난센서 · 방송 · 공공데이터 연동",
+          "kicker": "FEATURES"
+        }
+      },
+      {
+        "photo": "p_kdl.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.0,
+          1.1
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "원격제어 · 유튜브 · 실시간 방송 송출",
+          "kicker": "FEATURES"
+        }
+      },
+      {
+        "photo": "p_ns01k.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.0,
+          1.1
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "인터넷이 없는 내부망 기관은 CMS-LITE",
+          "kicker": "폐쇄망",
+          "chips": [
+            "본사-지점 권한 관리"
+          ]
+        }
+      },
+      {
+        "clip": "did_airport_kiosk",
+        "dur": 3.0,
+        "cap": {
+          "text": "지자체 · 학교 · 프랜차이즈",
+          "kicker": "USE CASE",
+          "chips": [
+            "읍면동 통합 관리",
+            "교육청 일괄 공지",
+            "전국 지점 메뉴 변경"
+          ]
+        }
+      },
+      {
+        "photo": "p_dbig.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "재난센서 · 방송 연동 시\n긴급 화면 자동 전환",
+          "kicker": "재난 · 안전"
+        }
+      }
+    ]
+  }
 }
