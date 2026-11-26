@@ -412,6 +412,7 @@ def run(items, dry_run=False, move_done=False, force=False):
 
     yt = get_youtube()
     ok = fail = 0
+    ok_titles = []                       # 성공한 영상 제목 (클라우드 실사형 교체용)
     for i, (it, body, thumb, pl, key) in enumerate(plan, start=1):
         print(f"\n[{i}/{len(plan)}] {it['file'].name}")
         row = {"일시": dt.datetime.now().strftime("%Y-%m-%d %H:%M"), "파일": key[0], "크기": key[1],
@@ -422,6 +423,7 @@ def run(items, dry_run=False, move_done=False, force=False):
             row.update({"결과": "성공", "영상ID": vid, "링크": f"https://youtu.be/{vid}", "비고": ", ".join(notes)})
             print(f"  완료 → https://youtu.be/{vid}  {' / '.join(notes)}")
             ok += 1
+            ok_titles.append(body["snippet"]["title"])
             if move_done and C.DONE_FOLDER_NAME:
                 dest = it["file"].parent / C.DONE_FOLDER_NAME
                 dest.mkdir(exist_ok=True)
@@ -441,6 +443,7 @@ def run(items, dry_run=False, move_done=False, force=False):
             continue
         write_log(row)
     print(f"\n■ 끝: 성공 {ok}건 / 실패 {fail}건  (기록: {C.RESULT_LOG_FILE})")
+    return ok_titles
 
 
 def main():

@@ -221,6 +221,78 @@ FILMS = {
         ]),
 }
 
+FILMS_EARLY = {
+    "01_LED_COB_GOB_SMD": dict(
+        end_sub="LED전광판 COB · GOB · SMD", end_note="※ 일반 특성 비교, 실제 사양 · 가격은 사양서와 견적 기준",
+        thumb_photo="p_in.webp", thumb_focus=[0.6, 0.5],
+        shots=[
+            C("factory_glove_module", 2.8, cap("LED전광판", "같은 LED전광판,\nCOB · GOB · SMD 무엇이 다를까?"), fade=True),
+            C("led_lobby_wall", 2.6, cap("", "칩을 감싸는 방식(패키징)에 따라\n화질 · 내구성 · 가격이 달라집니다")),
+            P("p_in.webp", 3.8, cap("01 · COB", "칩을 기판에 직접 붙이고 통째로 덮은 방식", ["미세 피치", "깊은 검정", "충격 · 습기에 강함"]), fade=True, zoom=(1.0, 1.12)),
+            C("cms_control_room", 3.0, cap("COB 추천", "관제실 · 회의실 · 쇼룸 · 방송 스튜디오")),
+            P("p_gob.webp", 3.8, cap("02 · GOB", "SMD 위에 투명 보호층을 한 겹 더", ["충격 · 긁힘 보호", "습기 · 먼지 · 정전기"]), fade=True, zoom=(1.12, 1.0)),
+            C("did_lobby_kiosk", 3.4, cap("GOB 추천", "로비 · 복도 · 학교 · 행사 임대")),
+            P("p_smd.webp", 3.8, cap("03 · SMD", "RGB 램프를 기판 표면에 하나씩 붙인 방식", ["넓은 피치 선택 폭", "램프 단위 수리"]), fade=True, zoom=(1.0, 1.12)),
+            C("led_outdoor_city", 2.8, cap("SMD 추천", "강당 · 체육관 · 대형 벽면 · 옥외")),
+            C("design_3d_cad", 2.8, cap("NOTE", "설치 장소 사진과 원하는 크기만\n보내주시면 맞는 방식을 제안합니다")),
+        ]),
+    "02_DID_lobby": dict(
+        end_sub="DID 디지털 사이니지", thumb_photo="p_dstand.webp", thumb_focus=[0.6, 0.5],
+        shots=[
+            C("did_stand_lobby", 2.6, cap("DID · 디지털 사이니지", "로비의 첫인상을\n살아있는 화면으로"), fade=True),
+            C("did_airport_kiosk", 3.0, cap("", "로비 · 민원실 · 매장에서\n안내와 홍보를 맡는 화면")),
+            P("p_dstand.webp", 3.2, cap("스탠드형", "바닥에 세워 두는 형태", ["입구 · 로비 안내"]), fade=True, zoom=(1.0, 1.12)),
+            P("p_dw00.webp", 3.2, cap("벽부형", "벽에 거는 형태", ["복도 · 대기 공간"]), zoom=(1.12, 1.0)),
+            P("p_sd01.webp", 3.2, cap("양면형", "앞뒤 두 면에 표시", ["통로 양쪽에서 보기"]), zoom=(1.0, 1.1)),
+            P("p_dout.webp", 3.2, cap("옥외형", "IP65 방수방진", ["학교 · 관공서 · 공원"]), fade=True, zoom=(1.1, 1.0)),
+            P("p_kdl.webp", 3.2, cap("CONTENTS", "환영 인사 · 층별 안내 · 홍보 영상"), zoom=(1.0, 1.12)),
+            C("cms_control_room", 3.0, cap("자체 CMS", "여러 지점 화면을 한 곳에서", ["가로 · 세로 화면", "폐쇄망 CMS-LITE"])),
+            C("did_lobby_kiosk", 3.4, cap("BY INDUSTRY", "공공기관 · 병원 · 호텔 · 기업 사옥"), fade=True),
+        ]),
+    "03_ESL_retail": dict(
+        end_sub="전자가격표시기 · 전자명패 · 도어사인", end_extra="ESL 전문관  esl.smart21m.co.kr",
+        thumb_photo="p_ecolor.webp", thumb_focus=[0.6, 0.6], thumb_zoom=1.12,
+        shots=[
+            C("esl_staff_shelf", 4.2, cap("ESL · 전자가격표시기", "가격이 바뀔 때마다\n종이 가격표를 다시 붙이시나요?"), fade=True),
+            C("esl_laptop_update", 4.3, cap("", "관리 프로그램에서 한 번 수정하면")),
+            C("esl_sale_apples", 3.8, cap("", "매장 가격표에 그대로 반영됩니다")),
+            P("p_ecolor.webp", 4.0, cap("", "행사가 · 할인가는 컬러로 강조"), fade=True, zoom=(1.0, 1.14), to=(0.42, 0.62)),
+            C("esl_fruit_tags", 3.4, cap("", "가격표 교체 작업과 오표기를 줄입니다", ["POS 연동은 매장 시스템 확인 후 결정"])),
+            P("p_ename.webp", 3.6, cap("OFFICE", "좌석 · 부서 전자명패"), fade=True, zoom=(1.12, 1.0), fr=(0.55, 0.5)),
+            P("p_edoor.webp", 3.4, cap("OFFICE", "회의실 도어사인"), zoom=(1.0, 1.1), fr=(0.42, 0.5), to=(0.5, 0.45)),
+            P("pano_cart.webp", 3.6, cap("GOLF", "골프장 카트 태그"), fade=True, zoom=(1.08, 1.08), fr=(0.42, 0.5), to=(0.58, 0.5)),
+            P("pano_banquet.webp", 3.6, cap("HOTEL", "연회 일정 안내까지"), zoom=(1.0, 1.12), to=(0.5, 0.42)),
+            P("p_eprice.webp", 4.2, cap("", "배선 공사 없이 설치합니다"), fade=True, zoom=(1.15, 1.0), fr=(0.4, 0.55)),
+        ]),
+    "04_LED_pitch": dict(
+        end_sub="LED전광판 피치 P0.93 ~ P10", end_note="※ 최종 규격은 현장 실측과 사양서로 확정",
+        thumb_photo="p_outc.webp", thumb_focus=[0.6, 0.5],
+        shots=[
+            C("factory_glove_module", 2.8, cap("PIXEL PITCH", "LED전광판,\nP값부터 정하세요"), fade=True),
+            C("led_lobby_wall", 2.6, cap("", "피치(P값) = LED 픽셀 사이 간격(mm)\n숫자가 작을수록 촘촘합니다")),
+            P("p_in.webp", 3.6, cap("가까이서 본다", "작은 피치 (예: P1.25)"), fade=True, zoom=(1.0, 1.12)),
+            C("led_outdoor_city", 2.8, cap("멀리서 본다", "큰 피치 (예: P10)")),
+            C("led_auditorium", 3.6, cap("참고값", "권장 시청거리 = 피치(mm) × 1~3 m", ["P2.5 → 약 2.5 ~ 7.5 m", "업계 경험식"])),
+            C("cms_control_room", 3.0, cap("실내 근거리", "COB 미세 피치 · 관제실 · 회의실")),
+            P("p_gob.webp", 3.2, cap("실내 일반", "P1.25 ~ P4 캐비닛 · 로비 · 강당"), fade=True, zoom=(1.12, 1.0)),
+            P("p_outc.webp", 3.2, cap("옥외", "P2.5 ~ P10", ["IP65", "최대 12,000nit"]), zoom=(1.0, 1.12)),
+            C("design_3d_cad", 2.8, cap("사이즈 계산기", "smart21m.co.kr 사이즈 계산기로\n바로 확인하세요")),
+        ]),
+    "05_kiosk": dict(
+        end_sub="주문 · 결제 · 안내 키오스크", thumb_photo="p_kpos.webp", thumb_focus=[0.6, 0.5],
+        shots=[
+            C("kiosk_touch_cafe", 2.8, cap("키오스크", "주문 · 안내 · 결제를\n터치 한 번으로"), fade=True),
+            P("p_kpos.webp", 3.4, cap("01", "용도", ["주문 · 결제 · 안내 · 길찾기 · 접수"]), zoom=(1.0, 1.12)),
+            P("p_ksize.webp", 3.2, cap("02", "설치 형태와 공간"), zoom=(1.12, 1.0)),
+            P("p_kai.webp", 3.2, cap("03", "결제 · POS 연동 여부", ["매장 시스템 확인 후 결정"]), fade=True),
+            P("p_kns03.webp", 3.2, cap("04", "설치 장소의 전원 · 네트워크"), zoom=(1.0, 1.12)),
+            C("design_3d_cad", 2.8, cap("05", "화면 프로그램 · 유지보수 범위")),
+            C("factory_assembly", 3.4, cap("직접 생산", "함체 설계부터 화면 프로그램까지\n한 회사가 함께 만듭니다")),
+            C("did_lobby_kiosk", 3.4, cap("WHERE", "매장 · 관공서 · 관광지 · 행사장"), fade=True),
+        ]),
+}
+FILMS = {**FILMS_EARLY, **FILMS}
+
 if __name__ == "__main__":
     for key, film in FILMS.items():
         path = os.path.join(BASE, key + ".json")

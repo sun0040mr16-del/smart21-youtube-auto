@@ -112,5 +112,134 @@
       "cap": "LED전광판 규격 상담은 스마트21, 1899-2021"
     }
   ],
-  "music": "tech"
+  "music": "tech",
+  "film": {
+    "end_sub": "LED전광판 피치 P0.93 ~ P10",
+    "end_note": "※ 최종 규격은 현장 실측과 사양서로 확정",
+    "thumb_photo": "p_outc.webp",
+    "thumb_focus": [
+      0.6,
+      0.5
+    ],
+    "shots": [
+      {
+        "clip": "factory_glove_module",
+        "dur": 2.8,
+        "in": "fade",
+        "cap": {
+          "text": "LED전광판,\nP값부터 정하세요",
+          "kicker": "PIXEL PITCH"
+        }
+      },
+      {
+        "clip": "led_lobby_wall",
+        "dur": 2.6,
+        "cap": {
+          "text": "피치(P값) = LED 픽셀 사이 간격(mm)\n숫자가 작을수록 촘촘합니다"
+        }
+      },
+      {
+        "photo": "p_in.webp",
+        "dur": 3.6,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "작은 피치 (예: P1.25)",
+          "kicker": "가까이서 본다"
+        }
+      },
+      {
+        "clip": "led_outdoor_city",
+        "dur": 2.8,
+        "cap": {
+          "text": "큰 피치 (예: P10)",
+          "kicker": "멀리서 본다"
+        }
+      },
+      {
+        "clip": "led_auditorium",
+        "dur": 3.6,
+        "cap": {
+          "text": "권장 시청거리 = 피치(mm) × 1~3 m",
+          "kicker": "참고값",
+          "chips": [
+            "P2.5 → 약 2.5 ~ 7.5 m",
+            "업계 경험식"
+          ]
+        }
+      },
+      {
+        "clip": "cms_control_room",
+        "dur": 3.0,
+        "cap": {
+          "text": "COB 미세 피치 · 관제실 · 회의실",
+          "kicker": "실내 근거리"
+        }
+      },
+      {
+        "photo": "p_gob.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.12,
+          1.0
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "P1.25 ~ P4 캐비닛 · 로비 · 강당",
+          "kicker": "실내 일반"
+        }
+      },
+      {
+        "photo": "p_outc.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "P2.5 ~ P10",
+          "kicker": "옥외",
+          "chips": [
+            "IP65",
+            "최대 12,000nit"
+          ]
+        }
+      },
+      {
+        "clip": "design_3d_cad",
+        "dur": 2.8,
+        "cap": {
+          "text": "smart21m.co.kr 사이즈 계산기로\n바로 확인하세요",
+          "kicker": "사이즈 계산기"
+        }
+      }
+    ]
+  }
 }

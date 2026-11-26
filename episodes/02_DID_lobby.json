@@ -145,5 +145,166 @@
       "cap": "DID 상담은 스마트21, 1899-2021"
     }
   ],
-  "music": "bright"
+  "music": "bright",
+  "film": {
+    "end_sub": "DID 디지털 사이니지",
+    "thumb_photo": "p_dstand.webp",
+    "thumb_focus": [
+      0.6,
+      0.5
+    ],
+    "shots": [
+      {
+        "clip": "did_stand_lobby",
+        "dur": 2.6,
+        "in": "fade",
+        "cap": {
+          "text": "로비의 첫인상을\n살아있는 화면으로",
+          "kicker": "DID · 디지털 사이니지"
+        }
+      },
+      {
+        "clip": "did_airport_kiosk",
+        "dur": 3.0,
+        "cap": {
+          "text": "로비 · 민원실 · 매장에서\n안내와 홍보를 맡는 화면"
+        }
+      },
+      {
+        "photo": "p_dstand.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "바닥에 세워 두는 형태",
+          "kicker": "스탠드형",
+          "chips": [
+            "입구 · 로비 안내"
+          ]
+        }
+      },
+      {
+        "photo": "p_dw00.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.12,
+          1.0
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "벽에 거는 형태",
+          "kicker": "벽부형",
+          "chips": [
+            "복도 · 대기 공간"
+          ]
+        }
+      },
+      {
+        "photo": "p_sd01.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.0,
+          1.1
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "앞뒤 두 면에 표시",
+          "kicker": "양면형",
+          "chips": [
+            "통로 양쪽에서 보기"
+          ]
+        }
+      },
+      {
+        "photo": "p_dout.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.1,
+          1.0
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "IP65 방수방진",
+          "kicker": "옥외형",
+          "chips": [
+            "학교 · 관공서 · 공원"
+          ]
+        }
+      },
+      {
+        "photo": "p_kdl.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "환영 인사 · 층별 안내 · 홍보 영상",
+          "kicker": "CONTENTS"
+        }
+      },
+      {
+        "clip": "cms_control_room",
+        "dur": 3.0,
+        "cap": {
+          "text": "여러 지점 화면을 한 곳에서",
+          "kicker": "자체 CMS",
+          "chips": [
+            "가로 · 세로 화면",
+            "폐쇄망 CMS-LITE"
+          ]
+        }
+      },
+      {
+        "clip": "did_lobby_kiosk",
+        "dur": 3.4,
+        "in": "fade",
+        "cap": {
+          "text": "공공기관 · 병원 · 호텔 · 기업 사옥",
+          "kicker": "BY INDUSTRY"
+        }
+      }
+    ]
+  }
 }

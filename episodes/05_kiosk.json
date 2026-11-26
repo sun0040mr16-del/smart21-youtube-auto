@@ -102,5 +102,136 @@
       "cap": "키오스크 상담은 스마트21, 1899-2021"
     }
   ],
-  "music": "bright"
+  "music": "bright",
+  "film": {
+    "end_sub": "주문 · 결제 · 안내 키오스크",
+    "thumb_photo": "p_kpos.webp",
+    "thumb_focus": [
+      0.6,
+      0.5
+    ],
+    "shots": [
+      {
+        "clip": "kiosk_touch_cafe",
+        "dur": 2.8,
+        "in": "fade",
+        "cap": {
+          "text": "주문 · 안내 · 결제를\n터치 한 번으로",
+          "kicker": "키오스크"
+        }
+      },
+      {
+        "photo": "p_kpos.webp",
+        "dur": 3.4,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "용도",
+          "kicker": "01",
+          "chips": [
+            "주문 · 결제 · 안내 · 길찾기 · 접수"
+          ]
+        }
+      },
+      {
+        "photo": "p_ksize.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.12,
+          1.0
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "설치 형태와 공간",
+          "kicker": "02"
+        }
+      },
+      {
+        "photo": "p_kai.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.0,
+          1.1
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "in": "fade",
+        "cap": {
+          "text": "결제 · POS 연동 여부",
+          "kicker": "03",
+          "chips": [
+            "매장 시스템 확인 후 결정"
+          ]
+        }
+      },
+      {
+        "photo": "p_kns03.webp",
+        "dur": 3.2,
+        "zoom": [
+          1.0,
+          1.12
+        ],
+        "from": [
+          0.5,
+          0.5
+        ],
+        "to": [
+          0.5,
+          0.5
+        ],
+        "cap": {
+          "text": "설치 장소의 전원 · 네트워크",
+          "kicker": "04"
+        }
+      },
+      {
+        "clip": "design_3d_cad",
+        "dur": 2.8,
+        "cap": {
+          "text": "화면 프로그램 · 유지보수 범위",
+          "kicker": "05"
+        }
+      },
+      {
+        "clip": "factory_assembly",
+        "dur": 3.4,
+        "cap": {
+          "text": "함체 설계부터 화면 프로그램까지\n한 회사가 함께 만듭니다",
+          "kicker": "직접 생산"
+        }
+      },
+      {
+        "clip": "did_lobby_kiosk",
+        "dur": 3.4,
+        "in": "fade",
+        "cap": {
+          "text": "매장 · 관공서 · 관광지 · 행사장",
+          "kicker": "WHERE"
+        }
+      }
+    ]
+  }
 }

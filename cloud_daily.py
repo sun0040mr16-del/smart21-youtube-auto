@@ -39,6 +39,11 @@ DAILY_START = "2026-11-25"   # 하루 1편 공개 시작일
 DAILY_TIME = "19:00"         # 매일 공개 시각 (한국시간)
 DAILY_PER_DAY = 1            # 하루 공개 편수
 KST = ZoneInfo("Asia/Seoul")
+# 실사형 교체 (2026-11-26 사장님 요청: 이미 올라간 슬라이드 영상도 실사형으로)  ← 여기를 바꾸면 됨
+#   json 에 "film" 이 있는 편인데 채널에 있는 영상이 옛 슬라이드형(아래 표시 태그 없음)이면
+#   실사형으로 새로 올리고, 업로드가 성공하면 옛 영상은 '비공개'로 돌림 (삭제하지 않음 → 언제든 되돌릴 수 있음)
+REPLACE_OLD_STYLE = True
+FILM_TAG = "스마트21실사"      # 실사형 영상에 붙이는 표시 태그 (지우면 다시 교체됨)
 
 
 def clean_title(t):
@@ -47,17 +52,76 @@ def clean_title(t):
 
 
 def channel_titles(yt):
-    """채널에 이미 올라간 영상 {제목: 영상ID} (비공개·예약 영상 포함)"""
+    """채널에 이미 올라간 영상 {제목: [영상ID, ...]} 최신순 (비공개·예약 영상 포함)"""
     ch = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]
     uploads = ch["contentDetails"]["relatedPlaylists"]["uploads"]
     titles, token = {}, None
     while True:
         r = yt.playlistItems().list(part="snippet", playlistId=uploads, maxResults=50, pageToken=token).execute()
         for i in r.get("items", []):
-            titles[clean_title(i["snippet"]["title"])] = i["snippet"]["resourceId"]["videoId"]
+            titles.setdefault(clean_title(i["snippet"]["title"]), []).append(i["snippet"]["resourceId"]["videoId"])
         token = r.get("nextPageToken")
         if not token:
             return titles
+
+
+def video_info(yt, ids):
+    """{영상ID: (태그 목록, status)}"""
+    info = {}
+    ids = list(ids)
+    for n in range(0, len(ids), 50):
+        res = yt.videos().list(part="snippet,status", id=",".join(ids[n:n + 50])).execute()
+        for v in res.get("items", []):
+            info[v["id"]] = (v["snippet"].get("tags", []), v["status"])
+    return info
+
+
+def film_titles(eps):
+    """실사형("film")으로 만드는 편의 제목들 (본편·쇼츠)"""
+    os.makedirs(MV.OUT_DIR, exist_ok=True)
+    tmp = Path(MV.OUT_DIR) / "_film_rows.csv"
+    MV.write_upload_csv(eps, str(tmp))
+    by_file = {}
+    for ep in eps:
+        by_file[MV.UPLOAD_VIDEO_PREFIX + ep["file"] + ".mp4"] = ep
+        by_file[MV.UPLOAD_VIDEO_PREFIX + ep["file"] + "_쇼츠.mp4"] = ep
+    with open(tmp, encoding="utf-8-sig", newline="") as f:
+        return {clean_title(r["제목"]) for r in csv.DictReader(f) if by_file.get(r["파일"], {}).get("film")}
+
+
+def split_existing(yt, titles, film_set):
+    """채널 영상 정리 → (현재 영상 {제목: ID}, 교체할 옛 영상 {제목: [ID]})
+    실사형 편인데 표시 태그 달린 영상이 없으면 '교체 대상'으로 보고 새로 올림"""
+    current, replace = {}, {}
+    check = {t: ids for t, ids in titles.items() if t in film_set}
+    info = video_info(yt, [i for ids in check.values() for i in ids]) if (REPLACE_OLD_STYLE and check) else {}
+    for t, ids in titles.items():
+        if t not in check or not REPLACE_OLD_STYLE:
+            current[t] = ids[0]
+            continue
+        marked = [i for i in ids if FILM_TAG in info.get(i, ([], {}))[0]]
+        if marked:
+            current[t] = marked[0]
+            # 표시 태그 없는 옛 영상이 아직 공개·예약 상태면 숨김 대상으로 남김
+            left = [i for i in ids if i not in marked and (info.get(i, ([], {}))[1].get("privacyStatus") != "private"
+                                                         or info.get(i, ([], {}))[1].get("publishAt"))]
+            if left:
+                replace[t] = left
+        else:
+            replace[t] = ids
+    return current, replace
+
+
+def hide_old(yt, uploaded, replace, dry):
+    """새 실사형 영상이 올라간 제목의 옛 영상을 비공개로 (삭제 안 함)"""
+    done = []
+    for t in uploaded:
+        for vid in replace.get(t, []):
+            if not dry:
+                yt.videos().update(part="status", body={"id": vid, "status": {
+                    "privacyStatus": "private", "selfDeclaredMadeForKids": False}}).execute()
+            done.append(f"  - 옛 영상 비공개 전환  {t}  (https://youtu.be/{vid})")
+    return done
 
 
 def daily_slots(rows):
@@ -163,6 +227,8 @@ def plan_rows(eps, existing, now):
             r["예약시간"], r["공개설정"] = "", "공개"   # 하루 1편 모드: 공개 차례가 지났으면 바로 공개로 올림
         r["_when"] = when
         r["_ep"] = by_file[r["파일"]]
+        if r["_ep"].get("film"):
+            r["태그"] = FILM_TAG + "," + r["태그"]
         todo.append(r)
     todo.sort(key=lambda r: r["_when"])
     return todo, skipped_past, rows
@@ -225,8 +291,8 @@ def main():
     dry = "--dry-run" in sys.argv
     now = dt.datetime.now(KST)
     yt = UP.get_youtube()
-    existing = channel_titles(yt)
     eps = load_episodes()
+    existing, replace = split_existing(yt, channel_titles(yt), film_titles(eps))
     todo, past, rows = plan_rows(eps, existing, now)
     batch = todo[:MAX_UPLOADS_PER_RUN]
     moved = reschedule(yt, rows, existing, now, dry) if DAILY_MODE else []
@@ -242,6 +308,8 @@ def main():
     if moved:
         lines.append(f"- 이미 올린 예약 영상 일정 조정 {len(moved)}건:")
         lines += moved
+    if replace:
+        lines.append(f"- 실사형으로 교체할 옛 영상: {len(replace)}편 (새 영상이 올라가면 옛 영상은 비공개)")
     if past:
         lines.append(f"- ⚠ 예약시간이 지났는데 채널에 없는 영상 {len(past)}건 (예약시간을 고쳐야 올라감):")
         lines += [f"  - {r['예약시간']}  {r['제목']}" for r in past]
@@ -252,7 +320,11 @@ def main():
         return
 
     render(batch)
-    UP.run(to_items(batch, full_playlist_ids(yt)))
+    ok_titles = UP.run(to_items(batch, full_playlist_ids(yt))) or []
+    hidden = hide_old(yt, [clean_title(t) for t in ok_titles], replace, dry)
+    if hidden:
+        lines.append(f"- 실사형 교체 완료 {len(hidden)}건:")
+        lines += hidden
     summary(lines)
 
 
