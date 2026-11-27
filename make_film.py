@@ -51,6 +51,12 @@ NAVY = (10, 22, 48)
 CONTACT_BIG = "상담  1899-2021"
 CONTACT_WEB = "est.smart21m.co.kr   ·   smart21m.co.kr"
 CONTACT_TIME = "상담 평일 10:00 ~ 17:00"
+# 제품 사진 보여주는 방식 (2026-11-27 사장님 요청: "제품이 너무 크게 나와 홍보 효과가 떨어짐")  ← 여기를 바꾸면 됨
+#   True  : 사진 전체(제품 전체)가 화면 안에 들어오게 맞춤. 남는 좌우는 같은 사진을 흐리게 깔아 채움
+#   False : 예전 방식 (화면 비율에 맞춰 위아래를 잘라내고 확대)
+PHOTO_FIT = True
+PHOTO_FIT_HEIGHT = 0.92       # 제품 사진이 화면 높이에서 차지하는 비율 (작게 하려면 0.85 등)
+PHOTO_ZOOM_SCALE = 0.3        # json "zoom" 움직임을 이 비율로 줄임 (1.12 → 약 1.04, 0 이면 움직임 없음)
 
 
 def font(weight, size):
@@ -143,7 +149,10 @@ class PhotoShot:
         im = Image.open(os.path.join(PHOTO_DIR, shot["photo"])).convert("RGB")
         fx, fy = shot.get("focus", [0.5, 0.5])
         iw, ih = im.size
-        if iw / ih > w / h:
+        fit = shot.get("fit", PHOTO_FIT)    # 썸네일은 "fit": False (제목 글자 자리 때문에 예전 방식)
+        if fit:
+            im = self._fit(im, int(w * 1.25), int(h * 1.25))
+        elif iw / ih > w / h:
             nw = int(ih * w / h)
             x0 = int(min(max(fx * iw - nw / 2, 0), iw - nw))
             im = im.crop((x0, 0, x0 + nw, ih))
@@ -156,8 +165,33 @@ class PhotoShot:
         self.z0, self.z1 = shot.get("zoom", [1.0, 1.10])
         self.p0 = shot.get("from", [0.5, 0.5])
         self.p1 = shot.get("to", [0.5, 0.5])
+        if fit:                             # 제품 전체가 보이도록 확대·이동을 아주 작게
+            self.z0 = 1 + (self.z0 - 1) * PHOTO_ZOOM_SCALE
+            self.z1 = 1 + (self.z1 - 1) * PHOTO_ZOOM_SCALE
+            self.p0 = self.p1 = [0.5, 0.5]
         self.n = int(round(shot["dur"] * FPS))
         self.seed = sum(map(ord, shot["photo"])) % 100
+
+    @staticmethod
+    def _fit(im, cw, ch):
+        """사진 전체를 (cw,ch) 캔버스 가운데에 맞춰 넣고, 빈 곳은 같은 사진을 흐리고 어둡게 깔아 채움"""
+        iw, ih = im.size
+        sc = max(cw / iw, ch / ih)
+        bg = im.resize((max(1, int(iw * sc / 12)), max(1, int(ih * sc / 12))), Image.BILINEAR)
+        bg = bg.filter(ImageFilter.GaussianBlur(3)).resize((int(iw * sc) + 2, int(ih * sc) + 2), Image.BILINEAR)
+        bx, by = (bg.size[0] - cw) // 2, (bg.size[1] - ch) // 2
+        bg = bg.crop((bx, by, bx + cw, by + ch))
+        bg = Image.blend(bg, Image.new("RGB", (cw, ch), NAVY), 0.55)
+        fs = min(cw / 1.25 * 0.98 / iw, ch / 1.25 * PHOTO_FIT_HEIGHT / ih)   # 화면에 실제 보이는 영역 = 캔버스의 1/1.25
+        fg = im.resize((int(iw * fs), int(ih * fs)), Image.LANCZOS)
+        # 사진 테두리 아래 은은한 그림자
+        sh = Image.new("L", (cw, ch), 0)
+        x0, y0 = (cw - fg.size[0]) // 2, (ch - fg.size[1]) // 2
+        ImageDraw.Draw(sh).rectangle([x0 + 6, y0 + 14, x0 + fg.size[0] + 6, y0 + fg.size[1] + 14], fill=150)
+        sh = sh.filter(ImageFilter.GaussianBlur(22))
+        bg = Image.composite(Image.new("RGB", (cw, ch), (0, 0, 0)), bg, sh)
+        bg.paste(fg, (x0, y0))
+        return bg
 
     def frame(self, i):
         w, h = self.w, self.h
@@ -440,7 +474,7 @@ def render_thumb(ep, out_jpg):
     w, h = 1920, 1080
     f = film.get("thumb_focus", [0.5, 0.5])
     ps = PhotoShot({"photo": film["thumb_photo"], "dur": 1, "zoom": [film.get("thumb_zoom", 1.08)] * 2,
-                    "from": f, "to": f, "focus": f}, w, h)
+                    "from": f, "to": f, "focus": f, "fit": False}, w, h)
     im = grade(ps.frame(0), 0).convert("RGBA")
     xx = np.mgrid[0:h, 0:w][1].astype(np.float32)
     v = np.clip(1.35 - xx / (w * 0.62), 0, 1) ** 0.9
