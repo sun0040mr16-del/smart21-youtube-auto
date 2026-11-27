@@ -6,6 +6,7 @@ name: 유튜브 매일 자동 업로드
 on:
   schedule:
     - cron: "30 9 * * *"        # 09:30 UTC = 18:30 한국시간  ← 시간 바꾸려면 여기
+    - cron: "30 2 * * *"        # 02:30 UTC = 11:30 한국시간 (예비 실행: 저녁 실행이 늦거나 실패해도 하루 안에 다시 시도. 이미 올라간 영상은 건너뜀)
   workflow_dispatch:
     inputs:
       dry_run:
@@ -57,6 +58,7 @@ jobs:
       - name: 제작 + 업로드
         env:
           PYTHONIOENCODING: utf-8
+          BACKUP_RUN: ${{ github.event.schedule == '30 2 * * *' }}
         run: python cloud_daily.py ${{ inputs.dry_run && '--dry-run' || '' }}
 
       - name: 업로드 기록 저장

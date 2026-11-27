@@ -39,6 +39,7 @@ DAILY_START = "2026-11-25"   # 하루 1편 공개 시작일
 DAILY_TIME = "19:00"         # 매일 공개 시각 (한국시간)
 DAILY_PER_DAY = 1            # 하루 공개 편수
 KST = ZoneInfo("Asia/Seoul")
+WARN_DAYS_LEFT = 14          # 남은 공개 영상이 이 일수 미만이면 실행 요약에 경고  ← 여기를 바꾸면 됨
 # 실사형 교체 (2026-11-26 사장님 요청: 이미 올라간 슬라이드 영상도 실사형으로)  ← 여기를 바꾸면 됨
 #   json 에 "film" 이 있는 편인데 채널에 있는 영상이 옛 슬라이드형(아래 표시 태그 없음)이면
 #   실사형으로 새로 올리고, 업로드가 성공하면 옛 영상은 '비공개'로 돌림 (삭제하지 않음 → 언제든 되돌릴 수 있음)
@@ -287,9 +288,31 @@ def summary(lines):
             f.write(text + "\n")
 
 
+def recent_success(hours=20):
+    """upload_result.csv 에 최근 N시간 안의 '성공' 기록이 있는지 (클라우드 기록 시각 = UTC)"""
+    p = BASE / "upload_result.csv"
+    if not p.exists():
+        return False
+    limit = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=hours)
+    with open(p, encoding="utf-8-sig", newline="") as f:
+        for r in csv.DictReader(f):
+            try:
+                t = dt.datetime.strptime(r["일시"].strip(), "%Y-%m-%d %H:%M").replace(tzinfo=dt.timezone.utc)
+            except (KeyError, ValueError):
+                continue
+            if r.get("결과") == "성공" and t >= limit:
+                return True
+    return False
+
+
 def main():
     dry = "--dry-run" in sys.argv
     now = dt.datetime.now(KST)
+    # 예비 실행(낮 11:30): 저녁 실행이 정상으로 올렸으면 건너뜀 (하루 업로드 한도 아끼기)
+    if os.environ.get("BACKUP_RUN") == "true" and recent_success():
+        summary([f"## 스마트21 유튜브 예비 실행 — {now:%Y-%m-%d %H:%M} (한국시간)",
+                 "- 최근 20시간 안에 정상 업로드 기록이 있어 건너뜀"])
+        return
     yt = UP.get_youtube()
     eps = load_episodes()
     existing, replace = split_existing(yt, channel_titles(yt), film_titles(eps))
@@ -314,12 +337,22 @@ def main():
         lines.append(f"- ⚠ 예약시간이 지났는데 채널에 없는 영상 {len(past)}건 (예약시간을 고쳐야 올라감):")
         lines += [f"  - {r['예약시간']}  {r['제목']}" for r in past]
 
+    if DAILY_MODE and rows:
+        last = max(r["예약시간"] for r in rows if r["예약시간"].strip()) if any(r["예약시간"].strip() for r in rows) else ""
+        lines.insert(2, f"- 준비된 영상으로 공개 가능한 마지막 날: {last[:10]}")
+        if last and dt.datetime.strptime(last[:10], "%Y-%m-%d").date() - now.date() < dt.timedelta(days=WARN_DAYS_LEFT):
+            lines.insert(3, f"- ⚠ 남은 영상이 {WARN_DAYS_LEFT}일치 미만입니다. episodes/ 에 새 편을 추가해야 매일 공개가 끊기지 않습니다.")
+            print(f"::warning::남은 공개 영상이 {WARN_DAYS_LEFT}일치 미만 (마지막 {last[:10]})", flush=True)
+
     if dry or not batch:
         lines.append("- (가상 실행: 업로드하지 않음)" if dry else "- 오늘 올릴 영상 없음")
         summary(lines)
         return
 
     render(batch)
+    # 제작(실사형 6편 ≈ 30분+) 동안 처음 연결이 끊어질 수 있음 → 제작 후 유튜브에 새로 연결
+    #   (2026-11-27: 이 문제로 11/27 새벽 실행이 BrokenPipe 로 멈춤 → 수정)
+    yt = UP.get_youtube()
     ok_titles = UP.run(to_items(batch, full_playlist_ids(yt))) or []
     hidden = hide_old(yt, [clean_title(t) for t in ok_titles], replace, dry)
     if hidden:
