@@ -47,7 +47,12 @@ WARN_DAYS_LEFT = 14          # 남은 공개 영상이 이 일수 미만이면 �
 #   json 에 "film" 이 있는 편인데 채널에 있는 영상이 옛 슬라이드형(아래 표시 태그 없음)이면
 #   실사형으로 새로 올리고, 업로드가 성공하면 옛 영상은 '비공개'로 돌림 (삭제하지 않음 → 언제든 되돌릴 수 있음)
 REPLACE_OLD_STYLE = True
-FILM_TAG = "스마트21실사2"     # 실사형 영상 표시 태그. 값을 바꾸면 기존 실사형도 다시 만들어 교체됨 (11/28: 제품 전체 보이게 수정본으로 교체 → 2)
+FILM_TAG = "스마트21실사3"     # 실사형 영상 표시 태그. 값을 바꾸면 기존 실사형도 다시 만들어 교체됨 (11/28: 제품 전체 보이게 수정본으로 교체 → 2, 12/05: 실사 모드 → 3)
+# 교체 범위 (2026-12-05~)  ← 여기를 바꾸면 됨
+#   "scheduled" : 아직 공개 전인 예약 영상만 새 방식으로 교체 (이미 공개된 영상은 조회수·댓글 유지)
+#   "all"       : 이미 공개된 영상까지 모두 교체 (옛 영상은 비공개)
+#   "none"      : 교체 안 함 (앞으로 새로 만드는 영상만 새 방식)
+REPLACE_SCOPE = "scheduled"
 
 
 def clean_title(t):
@@ -104,6 +109,10 @@ def split_existing(yt, titles, film_set):
             current[t] = ids[0]
             continue
         marked = [i for i in ids if FILM_TAG in info.get(i, ([], {}))[0]]
+        live = [i for i in ids if info.get(i, ([], {}))[1].get("privacyStatus") == "public"]
+        if not marked and (REPLACE_SCOPE == "none" or (REPLACE_SCOPE == "scheduled" and live)):
+            current[t] = live[0] if live else ids[0]       # 범위 밖 → 그대로 둠
+            continue
         if marked:
             current[t] = marked[0]
             # 표시 태그 없는 옛 영상이 아직 공개·예약 상태면 숨김 대상으로 남김
