@@ -35,6 +35,7 @@ DESCRIPTION_FOOTER = """
 스마트21 (SMART21) | LED전광판 · DID · 키오스크 · 비디오월 · ESL
 ☎ 1899-2021 (상담 평일 10:00~17:00)  |  ✉ smart21@smart21m.co.kr
 📝 제품상담·견적: https://est.smart21m.co.kr
+🔧 A/S 접수: https://as.smart21m.co.kr
 🌐 홈페이지: https://smart21m.co.kr
 🌐 LED전광판 전문관: https://led.smart21m.co.kr  |  https://smart21led.com
 """

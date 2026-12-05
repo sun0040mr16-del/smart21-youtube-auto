@@ -25,11 +25,14 @@ sys.path.insert(0, str(BASE))
 import make_video as MV          # noqa: E402  영상 제작기(기본형: 슬라이드)
 import make_film as MF           # noqa: E402  영상 제작기(실사형: 2026-11-25~)
 import youtube_uploader as UP    # noqa: E402  업로더
+import seo as SEO                # noqa: E402  설명 링크·태그·해시태그 (2026-12-05~)
+import config as C               # noqa: E402
 
 # ─────────────────────────────────────────────
 # 설정  ← 여기를 바꾸면 됨
 # ─────────────────────────────────────────────
-MAX_UPLOADS_PER_RUN = 6      # 하루에 올릴 최대 건수 (유튜브 API 하루 한도 약 6건)
+MAX_UPLOADS_PER_RUN = 5      # 하루에 올릴 최대 건수 (유튜브 API 하루 한도 약 6건, 1건분은 설명·태그 갱신에 사용)
+SEO_ON = True                # 설명 링크·검색 태그 강화 (seo.py). False 면 예전 그대로
 MIN_LEAD_HOURS = 0.5         # 예약시간이 지금부터 이 시간 이내면 예약 대신 바로 공개
 # 하루 1편 공개 모드 (2026-11-25 사장님 요청: "당분간 1일 1건")  ← 여기를 바꾸면 됨
 #   True  : 모든 영상(본편·쇼츠)을 원래 순서대로 하루 1편씩, 아래 시작일부터 매일 PUBLISH_TIME 에 공개
@@ -202,7 +205,7 @@ def load_episodes():
     return eps
 
 
-def plan_rows(eps, existing, now):
+def plan_rows(eps, existing, now, playlist_ids=None):
     """올릴 줄(본편·쇼츠) 목록을 예약시간 순서로 만들어 돌려줌"""
     os.makedirs(MV.OUT_DIR, exist_ok=True)
     tmp = Path(MV.OUT_DIR) / "_all_rows.csv"
@@ -215,6 +218,11 @@ def plan_rows(eps, existing, now):
     for ep in eps:
         by_file[MV.UPLOAD_VIDEO_PREFIX + ep["file"] + ".mp4"] = ep
         by_file[MV.UPLOAD_VIDEO_PREFIX + ep["file"] + "_쇼츠.mp4"] = ep
+    if SEO_ON:
+        SEO.enrich_rows(rows, lambda r: by_file[r["파일"]], existing, playlist_ids or {})
+    for r in rows:
+        if by_file[r["파일"]].get("film") and FILM_TAG not in r["태그"].split(","):
+            r["태그"] = FILM_TAG + "," + r["태그"]
 
     todo, skipped_past = [], []
     for r in rows:
@@ -228,8 +236,6 @@ def plan_rows(eps, existing, now):
             r["예약시간"], r["공개설정"] = "", "공개"   # 하루 1편 모드: 공개 차례가 지났으면 바로 공개로 올림
         r["_when"] = when
         r["_ep"] = by_file[r["파일"]]
-        if r["_ep"].get("film"):
-            r["태그"] = FILM_TAG + "," + r["태그"]
         todo.append(r)
     todo.sort(key=lambda r: r["_when"])
     return todo, skipped_past, rows
@@ -278,6 +284,14 @@ def to_items(rows, full_ids=()):
     return items
 
 
+def safe_sync(yt, rows, existing, dry):
+    """기존 영상 설명·태그 갱신 — 실패해도 업로드 작업 전체는 멈추지 않게"""
+    try:
+        return SEO.sync_metadata(yt, rows, existing, C.DESCRIPTION_FOOTER, C.COMMON_TAGS, dry=dry)
+    except Exception as e:  # noqa: BLE001
+        return [f"  - (설명·태그 갱신 건너뜀: {str(e)[:100]})"]
+
+
 def summary(lines):
     """GitHub 실행 결과 화면에 요약 표시"""
     text = "\n".join(lines)
@@ -316,7 +330,9 @@ def main():
     yt = UP.get_youtube()
     eps = load_episodes()
     existing, replace = split_existing(yt, channel_titles(yt), film_titles(eps))
-    todo, past, rows = plan_rows(eps, existing, now)
+    pl_full = full_playlist_ids(yt)
+    pl_ids = {name: resolve_playlist(pid, pl_full) for name, pid in MV.PLAYLISTS.items()}
+    todo, past, rows = plan_rows(eps, existing, now, pl_ids)
     batch = todo[:MAX_UPLOADS_PER_RUN]
     moved = reschedule(yt, rows, existing, now, dry) if DAILY_MODE else []
 
@@ -346,6 +362,11 @@ def main():
 
     if dry or not batch:
         lines.append("- (가상 실행: 업로드하지 않음)" if dry else "- 오늘 올릴 영상 없음")
+        if SEO_ON:
+            meta = safe_sync(yt, rows, existing, dry)
+            if meta:
+                lines.append(f"- 이미 올라간 영상 설명·태그 {'갱신 예정' if dry else '갱신'} {len(meta)}건:")
+                lines += meta
         summary(lines)
         return
 
@@ -358,6 +379,11 @@ def main():
     if hidden:
         lines.append(f"- 실사형 교체 완료 {len(hidden)}건:")
         lines += hidden
+    if SEO_ON:                       # 업로드가 끝난 뒤 남는 한도로 기존 영상 설명·태그 정리 (하루 최대 20건)
+        meta = safe_sync(yt, rows, existing, dry)
+        if meta:
+            lines.append(f"- 이미 올라간 영상 설명·태그 갱신 {len(meta)}건:")
+            lines += meta
     summary(lines)
 
 

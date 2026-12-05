@@ -58,6 +58,24 @@ PHOTO_FIT = True
 PHOTO_FIT_HEIGHT = 0.92       # 제품 사진이 화면 높이에서 차지하는 비율 (작게 하려면 0.85 등)
 PHOTO_ZOOM_SCALE = 0.3        # json "zoom" 움직임을 이 비율로 줄임 (1.12 → 약 1.04, 0 이면 움직임 없음)
 
+# ── 실사 모드 (2026-12-05 사장님 요청: "정말 실사처럼, AI가 만들지 않은 것처럼")  ← 여기를 바꾸면 됨
+#   True  : 카메라로 찍은 영상 느낌 — 과한 색보정·빛 번짐 빼고 자연색, 매 프레임 다른 필름 입자,
+#           렌즈 색번짐, 노출 미세 흔들림, 핸드헬드(손으로 든 카메라) 흔들림, 장식 없는 단순 자막,
+#           '휙'·'쿵' 효과음 제거 + 공간 잡음, AI 티가 심한 장면(은하·추상 물결)은 다른 장면으로 교체
+#   False : 11/25~12/04 방식 (광고 필름 느낌)
+REAL_LOOK = True
+REAL_SATURATION = 0.84        # 채도 (1=원본, 낮을수록 차분)
+REAL_GRAIN = 3.2              # 필름 입자 세기
+REAL_SHAKE_PX = 3.0           # 핸드헬드 흔들림 크기(1920 기준 px). 0 이면 삼각대 고정
+REAL_ROOM_TONE = 0.012        # 공간 잡음 크기 (0 이면 없음)
+# AI 생성 티가 강한 클립 → 대신 쓸 클립 (실제 촬영 소재가 생기면 assets/real/ 에 넣고 여기서 바꾸면 됨)
+CLIP_SWAP = {
+    "led_galaxy_concert": "led_auditorium",     # 은하 그림
+    "led_lobby_wall": "factory_glove_module",   # 추상 금빛 물결
+    "design_3d_cad": "factory_assembly",        # 홀로그램 CAD
+}
+REAL_DIR = os.path.join(HERE, "assets", "real")   # 회사가 직접 찍은 영상·사진 (있으면 "clip": "real/파일명" 으로 사용)
+
 
 def font(weight, size):
     return ImageFont.truetype(os.path.join(FONT_DIR, f"Pretendard-{weight}.otf"), size)
@@ -95,7 +113,55 @@ def _grade_pack(w, h):
     return _GRADE[(w, h)]
 
 
+def _shake(t, seed, amp):
+    """사람 손으로 든 카메라처럼 불규칙한 흔들림 (x, y) — 주기가 서로 안 맞는 사인파 합"""
+    r = seed * 1.7
+    x = (0.55 * math.sin(t * 0.37 * 6.283 + r) + 0.3 * math.sin(t * 0.83 * 6.283 + r * 2.1)
+         + 0.15 * math.sin(t * 2.3 * 6.283 + r * 0.7))
+    y = (0.5 * math.sin(t * 0.29 * 6.283 + r * 1.3) + 0.32 * math.sin(t * 0.97 * 6.283 + r * 0.4)
+         + 0.18 * math.sin(t * 1.9 * 6.283 + r * 2.9))
+    return x * amp, y * amp
+
+
+def _lut_real():
+    x = np.arange(256) / 255.0
+    s = x - 0.018 * np.sin(2 * np.pi * x)                    # 아주 약한 대비
+    s = np.clip(0.02 + s * 0.965, 0, 1)                      # 블랙 살짝 띄움
+    s = np.where(s > 0.82, 0.82 + (s - 0.82) * 0.8, s)       # 하이라이트 부드럽게 눌러줌(카메라 롤오프)
+    r = np.clip(s + 0.008 * x, 0, 1)
+    b = np.clip(s - 0.006 * x, 0, 1)
+    return [(c * 255).astype(np.uint8) for c in (r, s, b)]
+
+
+LUT_REAL = _lut_real()
+
+
+def grade_real(img, fi):
+    """실사 모드 색보정: 자연색 + 살짝 부드럽게 + 렌즈 색번짐 + 매 프레임 다른 입자 + 노출 미세 변화"""
+    w, h = img.size
+    vig, _ = _grade_pack(w, h)
+    soft = img.filter(ImageFilter.GaussianBlur(0.8 * w / 1920))          # AI 그림 특유의 과한 선명함 줄이기
+    a = np.asarray(Image.blend(img, soft, 0.45)).astype(np.float32)
+    g = a @ np.array([0.299, 0.587, 0.114], np.float32)
+    a = g[..., None] + (a - g[..., None]) * REAL_SATURATION
+    a = np.clip(a, 0, 255).astype(np.uint8)
+    a = np.stack([LUT_REAL[c][a[..., c]] for c in range(3)], -1).astype(np.float32)
+    k = max(1, int(round(w / 1920)))
+    a[..., 0] = np.roll(a[..., 0], k, 1)                                  # 렌즈 색번짐(빨강·파랑 1px 어긋남)
+    a[..., 2] = np.roll(a[..., 2], -k, 1)
+    a *= (1 - (1 - vig) * 0.6)
+    a *= 1 + 0.006 * math.sin(fi * 0.71) + 0.004 * math.sin(fi * 2.3)    # 노출 미세 흔들림
+    rng = np.random.default_rng(fi * 7919 + 3)
+    gr = rng.standard_normal((h // 2, w // 2), dtype=np.float32) * REAL_GRAIN
+    gr = np.repeat(np.repeat(gr, 2, 0), 2, 1)[:h, :w]
+    lum = g[:h, :w] / 255.0
+    a += (gr * (0.6 + 1.6 * lum * (1 - lum)))[..., None]                 # 중간 밝기에 입자 더
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
 def grade(img, fi):
+    if REAL_LOOK:
+        return grade_real(img, fi)
     w, h = img.size
     vig, grain = _grade_pack(w, h)
     a = np.asarray(img)
@@ -115,13 +181,30 @@ class ClipShot:
 
     def __init__(self, shot, w, h):
         self.w, self.h = w, h
-        src = os.path.join(CLIP_DIR, shot["clip"] + ".mp4")
+        name = shot["clip"]
+        if REAL_LOOK:
+            name = CLIP_SWAP.get(name, name)
+        if name.startswith("real/"):
+            src = os.path.join(REAL_DIR, name[5:])
+            src = src if os.path.splitext(src)[1] else src + ".mp4"
+        else:
+            src = os.path.join(CLIP_DIR, name + ".mp4")
         sw, sh = 1920, 1080
+        try:                                     # 휴대폰 영상 등 크기가 다른 소재도 사용 가능
+            out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                  "stream=width,height", "-of", "csv=p=0", src], stdout=subprocess.PIPE, text=True).stdout
+            sw, sh = [int(v) for v in out.strip().split(",")[:2]]
+        except (ValueError, OSError):
+            pass
+        self.seed = sum(map(ord, name)) % 97
         # 출력 비율에 맞게 가운데(또는 vx 위치)를 잘라냄
         if w / h < sw / sh:
             cw = int(sh * w / h)
             cx = int(min(max(shot.get("vx", 0.5) * sw - cw / 2, 0), sw - cw))
             vf = f"crop={cw}:{sh}:{cx}:0,scale={w}:{h}:flags=lanczos"
+        elif abs(w / h - sw / sh) > 0.01:        # 세로 영상 등 → 가운데를 화면 비율로 잘라냄
+            ch = int(sw * h / w)
+            vf = f"crop={sw}:{ch}:0:{max(0, (sh - ch) // 2)},scale={w}:{h}:flags=lanczos"
         else:
             vf = f"scale={w}:{h}:flags=lanczos"
         cmd = ["ffmpeg", "-v", "error", "-ss", str(shot.get("ss", 0)), "-t", str(shot["dur"] + 0.3), "-i", src, "-vf", vf + f",fps={FPS}",
@@ -135,10 +218,15 @@ class ClipShot:
         k = len(self.frames)
         j = int(i * min(1.0, (k - 1) / max(1, self.need - 1)))
         im = self.frames[min(j, k - 1)]
-        z = 1 + 0.03 * i / max(1, self.need)
+        if REAL_LOOK:                            # 일정한 디지털 줌 대신 손으로 든 카메라 흔들림
+            sx, sy = _shake(i / FPS, self.seed, REAL_SHAKE_PX * self.w / 1920)
+            z = 1.025
+        else:
+            sx = sy = 0
+            z = 1 + 0.03 * i / max(1, self.need)
         cw, ch = self.w / z, self.h / z
-        return im.transform((self.w, self.h), Image.EXTENT,
-                            ((self.w - cw) / 2, (self.h - ch) / 2, (self.w + cw) / 2, (self.h + ch) / 2), Image.BICUBIC)
+        x0, y0 = (self.w - cw) / 2 + sx, (self.h - ch) / 2 + sy
+        return im.transform((self.w, self.h), Image.EXTENT, (x0, y0, x0 + cw, y0 + ch), Image.BICUBIC)
 
 
 class PhotoShot:
@@ -146,7 +234,14 @@ class PhotoShot:
 
     def __init__(self, shot, w, h):
         self.w, self.h = w, h
-        im = Image.open(os.path.join(PHOTO_DIR, shot["photo"])).convert("RGB")
+        ph = shot["photo"]
+        im = Image.open(os.path.join(REAL_DIR, ph[5:]) if ph.startswith("real/") else os.path.join(PHOTO_DIR, ph))
+        try:                                     # 휴대폰 사진 회전 정보 반영
+            from PIL import ImageOps
+            im = ImageOps.exif_transpose(im)
+        except Exception:
+            pass
+        im = im.convert("RGB")
         fx, fy = shot.get("focus", [0.5, 0.5])
         iw, ih = im.size
         fit = shot.get("fit", PHOTO_FIT)    # 썸네일은 "fit": False (제목 글자 자리 때문에 예전 방식)
@@ -202,9 +297,13 @@ class PhotoShot:
         cy = self.p0[1] + (self.p1[1] - self.p0[1]) * e
         tt = i / FPS + self.seed
         k = w / 1920
-        jx = (2.2 * math.sin(tt * 1.3) + 1.1 * math.sin(tt * 3.1 + 1)) * k      # 손떨림(px)
-        jy = (1.8 * math.sin(tt * 1.7 + 2) + 0.9 * math.sin(tt * 2.6)) * k
-        rot = math.radians(0.06 * math.sin(tt * 0.9))
+        if REAL_LOOK:
+            jx, jy = _shake(tt, self.seed, REAL_SHAKE_PX * 0.7 * k)
+            rot = 0.0
+        else:
+            jx = (2.2 * math.sin(tt * 1.3) + 1.1 * math.sin(tt * 3.1 + 1)) * k      # 손떨림(px)
+            jy = (1.8 * math.sin(tt * 1.7 + 2) + 0.9 * math.sin(tt * 2.6)) * k
+            rot = math.radians(0.06 * math.sin(tt * 0.9))
         vw, vh = self.sw / 1.25 / z, self.sh / 1.25 / z
         cxp = min(max(cx * self.sw, vw / 2 + 4), self.sw - vw / 2 - 4) + jx
         cyp = min(max(cy * self.sh, vh / 2 + 4), self.sh - vh / 2 - 4) + jy
@@ -260,9 +359,16 @@ def caption_layer(cap, w, h, vertical=False):
         for k, ln in enumerate(lines):
             tw = d.textlength(ln, font=ft)
             d.text(((w - tw) / 2, y + k * lh), ln, font=ft, fill=(255, 255, 255, 255))
-        if chips:
+        if chips and REAL_LOOK:                 # 실사 모드: 둥근 칩 대신 작은 글씨 한 줄
+            sub = "  ·  ".join(chips)
+            tw = d.textlength(sub, font=fc)
+            d.text(((w - tw) / 2, y + len(lines) * lh + 20), sub, font=fc, fill=(225, 230, 236, 255),
+                   stroke_width=2, stroke_fill=(0, 0, 0, 160))
+        elif chips:
             _chips(d, 0, y + len(lines) * lh + 16, chips, fc, center_w=w)
         return layer
+    if REAL_LOOK:
+        return caption_real(kick, lines, chips, w, h)
     # 가로: 왼쪽 아래 다큐 자막 + 뒤쪽 은은한 어둠
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     v = np.clip((yy - h * 0.5) / (h * 0.5), 0, 1) ** 1.3 * np.clip(1.25 - xx / (w * 0.75), 0, 1)
@@ -291,6 +397,36 @@ def caption_layer(cap, w, h, vertical=False):
     return layer
 
 
+def caption_real(kick, lines, chips, w, h):
+    """실사 모드 가로 자막: 방송 다큐처럼 흰 글씨 + 얇은 그림자만. 칩(둥근 상자)·금색 선 없음"""
+    # 아래쪽만 아주 옅게 어둡게 (밝은 화면에서도 글씨가 읽히도록)
+    yy = np.linspace(0, 1, h, dtype=np.float32)[:, None]
+    v = np.clip((yy - 0.62) / 0.38, 0, 1) ** 1.4 * np.ones((1, w), np.float32)
+    arr = np.zeros((h, w, 4), np.uint8)
+    arr[..., 3] = (v * 130).astype(np.uint8)
+    layer = Image.fromarray(arr)
+    ft, fs = font("Medium", 48), font("Regular", 30)
+    x, lh = 120, 66
+    sub = "  ·  ".join(chips)
+    bottom = h - 110 - (48 if sub else 0)
+    y = bottom - lh * len(lines)
+    sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sh)
+    items = []
+    if kick:
+        items.append((x, y - 44, kick, fs, (225, 215, 190, 255)))
+    items += [(x, y + k * lh, ln, ft, (255, 255, 255, 255)) for k, ln in enumerate(lines)]
+    if sub:
+        items.append((x, y + len(lines) * lh + 10, sub, fs, (225, 230, 236, 255)))
+    for (tx, ty, t, f, _c) in items:
+        sd.text((tx + 2, ty + 2), t, font=f, fill=(0, 0, 0, 200))
+    layer.alpha_composite(sh.filter(ImageFilter.GaussianBlur(3)))
+    d = ImageDraw.Draw(layer)
+    for (tx, ty, t, f, c) in items:
+        d.text((tx, ty), t, font=f, fill=c)
+    return layer
+
+
 def fade_layer(layer, a, dy=0):
     if dy:
         moved = Image.new("RGBA", layer.size, (0, 0, 0, 0))
@@ -308,7 +444,7 @@ def put_caption(img, layer, lt, dur):
     if lt < 0 or lt > dur:
         return img
     a = ease(min(1, lt / 0.5, (dur - lt) / 0.4))
-    dy = int((1 - ease(min(1, lt / 0.7))) * 14)
+    dy = 0 if REAL_LOOK else int((1 - ease(min(1, lt / 0.7))) * 14)
     base = img.convert("RGBA")
     base.alpha_composite(fade_layer(layer, a, dy))
     return base.convert("RGB")
@@ -340,11 +476,15 @@ def end_frames(film, dur, last, w, h):
     for i in range(n):
         t = i / FPS
         im = bg.copy().convert("RGBA")
-        sweep = Image.new("RGBA", (w // 4, h // 4), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(sweep)
-        sx = (-600 + (t / dur) * (w + 1200)) / 4
-        sd.polygon([(sx, 0), (sx + 55, 0), (sx - 50, h / 4), (sx - 105, h / 4)], fill=(120, 170, 255, 22))
-        im.alpha_composite(sweep.filter(ImageFilter.GaussianBlur(10)).resize((w, h), Image.BILINEAR))
+        if REAL_LOOK:
+            sweep = None
+        else:
+            sweep = Image.new("RGBA", (w // 4, h // 4), (0, 0, 0, 0))
+        if sweep is not None:                    # 빛 지나가는 효과 (실사 모드에선 없음)
+            sd = ImageDraw.Draw(sweep)
+            sx = (-600 + (t / dur) * (w + 1200)) / 4
+            sd.polygon([(sx, 0), (sx + 55, 0), (sx - 50, h / 4), (sx - 105, h / 4)], fill=(120, 170, 255, 22))
+            im.alpha_composite(sweep.filter(ImageFilter.GaussianBlur(10)).resize((w, h), Image.BILINEAR))
         a1 = ease((t - 0.3) / 0.9)
         sc = 1.04 - 0.04 * ease((t - 0.3) / 1.6)
         wm = wm0.resize((int(wm0.size[0] * sc), int(wm0.size[1] * sc)), Image.LANCZOS)
@@ -411,7 +551,8 @@ def render_episode(ep, out_mp4, vertical=False):
     hits = sorted(st for st, s in plan[1:])
     wav = out_mp4[:-4] + "_music.wav"
     make_score(wav, total, hits=hits, logo_at=end_start, pulse_from=plan[min(2, len(plan) - 1)][0],
-               style=ep.get("music", "film"), seed=sum(map(ord, ep["file"])) % 997)
+               style=ep.get("music", "film"), seed=sum(map(ord, ep["file"])) % 997,
+               whooshes=not REAL_LOOK, logo_boom=not REAL_LOOK, room_tone=REAL_ROOM_TONE if REAL_LOOK else 0.0)
     ow, oh = (ShortFrame.W, ShortFrame.H) if vertical else (w, h)
     enc = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{ow}x{oh}", "-r", str(FPS),
