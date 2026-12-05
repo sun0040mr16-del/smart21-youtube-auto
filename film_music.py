@@ -113,7 +113,10 @@ def place(buf, sig, at, gain):
     buf[i:j] += sig[: j - i] * gain
 
 
-def make_score(path, total, hits=(), logo_at=None, pulse_from=8.0, pulse_to=None, seed=21, style="film"):
+def make_score(path, total, hits=(), logo_at=None, pulse_from=8.0, pulse_to=None, seed=21, style="film",
+               whooshes=True, logo_boom=True, room_tone=0.0):
+    """whooshes/logo_boom: 장면 전환 '휙'·로고 '쿵' 효과음 (광고 템플릿 느낌이 나서 실사 모드에선 끔)
+    room_tone: 실제 촬영 영상처럼 아주 작은 공간 잡음(0이면 없음, 0.01 정도 권장)"""
     st = STYLES.get(style, STYLES["film"])
     BPM, PROG = st["bpm"], st["prog"]
     rng = np.random.default_rng(seed)
@@ -153,10 +156,10 @@ def make_score(path, total, hits=(), logo_at=None, pulse_from=8.0, pulse_to=None
 
     # 3) 효과음
     sfx = np.zeros(n)
-    for h in hits:
+    for h in (hits if whooshes else ()):
         w = whoosh(0.9, rng)
         place(sfx, w, max(0, h - 0.55), 0.10)
-    if logo_at is not None:
+    if logo_at is not None and logo_boom:
         place(sfx, boom(4.0, rng), logo_at, 0.5)
     mix = music + reverb(sfx, 1.8, 0.25)
 
@@ -164,6 +167,12 @@ def make_score(path, total, hits=(), logo_at=None, pulse_from=8.0, pulse_to=None
     mix *= env(n, 0.8, 2.5)
     mix /= np.max(np.abs(mix)) + 1e-9
     mix *= 0.85
+    if room_tone:
+        # 공간 잡음: 저역 위주 잡음 + 아주 느린 크기 변화 (실제 현장 마이크 느낌)
+        rn = fast_lp(rng.standard_normal(n), 900)
+        rn /= np.max(np.abs(rn)) + 1e-9
+        sway = 1 + 0.3 * np.sin(np.arange(n) / SR * 2 * np.pi * 0.11)
+        mix = mix * 0.82 + rn * sway * room_tone * env(n, 0.3, 1.5)
     st = np.stack([mix, mix], 1)
     # 살짝 스테레오감: 오른쪽 12ms 지연된 잔향 섞기
     d = int(0.012 * SR)
