@@ -296,9 +296,21 @@ def to_items(rows, full_ids=()):
 def safe_sync(yt, rows, existing, dry):
     """기존 영상 설명·태그 갱신 — 실패해도 업로드 작업 전체는 멈추지 않게"""
     try:
-        return SEO.sync_metadata(yt, rows, existing, C.DESCRIPTION_FOOTER, C.COMMON_TAGS, dry=dry)
+        return SEO.sync_metadata(yt, rows, existing, C.DESCRIPTION_FOOTER, C.COMMON_TAGS, dry=dry,
+                                 header=getattr(C, "DESCRIPTION_HEADER", ""))
     except Exception as e:  # noqa: BLE001
         return [f"  - (설명·태그 갱신 건너뜀: {str(e)[:100]})"]
+
+
+def safe_header(yt, dry):
+    """채널 모든 영상 설명 맨 위에 홈페이지 링크 2줄 (없는 영상만) — 실패해도 전체 작업은 계속"""
+    try:
+        out = SEO.ensure_header_all(yt, getattr(C, "DESCRIPTION_HEADER", ""), dry=dry)
+    except Exception as e:  # noqa: BLE001
+        out = [f"  - (건너뜀: {str(e)[:100]})"]
+    if out:
+        out.insert(0, f"- 설명 맨 위 홈페이지 링크 {'추가 예정' if dry else '추가'}:")
+    return out
 
 
 def summary(lines):
@@ -376,6 +388,7 @@ def main():
             if meta:
                 lines.append(f"- 이미 올라간 영상 설명·태그 {'갱신 예정' if dry else '갱신'} {len(meta)}건:")
                 lines += meta
+        lines += safe_header(yt, dry)
         summary(lines)
         return
 
@@ -393,6 +406,7 @@ def main():
         if meta:
             lines.append(f"- 이미 올라간 영상 설명·태그 갱신 {len(meta)}건:")
             lines += meta
+    lines += safe_header(yt, dry)
     summary(lines)
 
 

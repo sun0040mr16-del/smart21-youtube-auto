@@ -29,6 +29,13 @@ DEFAULT_LANGUAGE = "ko"
 MADE_FOR_KIDS = False           # 아동용 콘텐츠 여부 (홍보 영상은 False)
 DEFAULT_PLAYLIST_ID = ""        # 재생목록 ID (예: PLxxxxxxxx). 비우면 재생목록 추가 안 함
 
+# 설명란 맨 위에 항상 붙는 홈페이지 링크  ← 여기를 바꾸면 됨
+#   (2026-12-10 사장님 요청. 이미 올라간 영상도 매일 실행 때 자동으로 맨 위에 넣음. 비우면 안 넣음)
+DESCRIPTION_HEADER = """
+▶ 스마트21 홈페이지 https://www.smart21m.co.kr
+▶ LED전광판 전문관 https://smart21led.com
+"""
+
 # 설명란 맨 아래에 항상 붙는 회사 정보  ← 여기를 바꾸면 됨
 DESCRIPTION_FOOTER = """
 ────────────────────

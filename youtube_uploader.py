@@ -225,6 +225,17 @@ def parse_publish_at(v):
     return t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
 
 
+def with_header(desc, header):
+    """설명 맨 위에 header 줄들을 넣음. 이미 어디 있든 먼저 지워서 두 번 들어가지 않게"""
+    h = [l.strip() for l in str(header).strip().split("\n") if l.strip()]
+    if not h:
+        return desc
+    body = [l for l in desc.split("\n") if l.strip() not in h]
+    while body and not body[0].strip():
+        body.pop(0)
+    return "\n".join(h) + ("\n\n" + "\n".join(body) if body else "")
+
+
 def build_request(it):
     """목록 1줄 → 유튜브 API 요청 내용. 문제가 있으면 ValueError"""
     errs = []
@@ -238,6 +249,7 @@ def build_request(it):
     desc = it["description"].replace("\\n", "\n")            # 엑셀에서 \n 으로 줄바꿈 표시 가능
     if C.DESCRIPTION_FOOTER.strip():
         desc = (desc + "\n" + C.DESCRIPTION_FOOTER).strip()
+    desc = with_header(desc, getattr(C, "DESCRIPTION_HEADER", ""))   # 맨 위 홈페이지 링크 2줄
     desc = desc.replace("<", "").replace(">", "")
     if len(desc.encode("utf-8")) > 5000:
         errs.append("설명이 5000바이트(한글 약 1,600자)를 넘음")
