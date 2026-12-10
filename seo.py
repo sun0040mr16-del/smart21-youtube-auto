@@ -11,6 +11,8 @@
        - 회사 연락처·홈페이지·제품상담·A/S (config.py DESCRIPTION_FOOTER, 업로더가 맨 아래에 붙임)
   3) 해시태그: 설명 맨 끝 4~5개 (#스마트21 + 제품군 + 편 주제). 앞 3개는 영상 제목 위에 표시됨
   4) 이미 올라간 영상도 하루 최대 META_UPDATES_PER_RUN 건씩 새 설명·태그로 고침 (영상·조회수는 그대로)
+  5) 설명 맨 위 홈페이지 링크 2줄(config.py DESCRIPTION_HEADER) — 채널의 모든 영상(직접 올린 영상 포함)에
+     없으면 하루 최대 HEADER_UPDATES_PER_RUN 건씩 넣음 (2026-12-10 사장님 요청)
 
 ※ 설명란에 검색어를 나열하는 것은 유튜브 스팸 정책(키워드 나열) 위반이라 넣지 않음 → 검색어는 '태그'에만.
 ※ 근거 없는 수식어(최저가·1위·우수조달 등)는 넣지 않음.
@@ -22,6 +24,7 @@
 CHANNEL_ID = "UCKN7v4nSXj8iM4M7YE1Pp4g"
 SUBSCRIBE_URL = f"https://www.youtube.com/channel/{CHANNEL_ID}?sub_confirmation=1"
 META_UPDATES_PER_RUN = 20       # 이미 올라간 영상 설명·태그 고치기 하루 최대 건수 (1건 = API 50점)
+HEADER_UPDATES_PER_RUN = 40     # 맨 위 홈페이지 링크 넣기 하루 최대 건수 (1건 = API 50점)
 RELATED_MAX = 3                 # '함께 보면 좋은 영상' 최대 개수
 
 # 제품군(재생목록 이름)별 검색어 태그  ← 여기에 검색어를 더 넣으면 됨
@@ -158,15 +161,16 @@ def enrich_rows(rows, ep_of, existing, playlist_ids):
     return rows
 
 
-def full_description(desc, footer):
+def full_description(desc, footer, header=""):
     """업로더(youtube_uploader.build_request)와 같은 방식으로 최종 설명 만들기"""
+    from youtube_uploader import with_header
     desc = desc.replace("\\n", "\n")
     if footer.strip():
         desc = (desc + "\n" + footer).strip()
-    return desc[:4900]
+    return with_header(desc, header)[:4900]
 
 
-def sync_metadata(yt, rows, existing, footer, common_tags, limit=META_UPDATES_PER_RUN, dry=False):
+def sync_metadata(yt, rows, existing, footer, common_tags, limit=META_UPDATES_PER_RUN, dry=False, header=""):
     """이미 올라간 영상의 설명·태그를 새 내용으로 (다를 때만, 하루 limit 건)
     제목·공개 상태·영상은 건드리지 않음"""
     want = {}
@@ -179,7 +183,7 @@ def sync_metadata(yt, rows, existing, footer, common_tags, limit=META_UPDATES_PE
                     tags.append(t)
             while tags and sum(len(t) + 2 for t in tags) > 500:
                 tags.pop()
-            want[vid] = (full_description(r["설명"], footer), tags, r["제목"])
+            want[vid] = (full_description(r["설명"], footer, header), tags, r["제목"])
     done, ids = [], list(want)
     for n in range(0, len(ids), 50):
         if len(done) >= limit:
@@ -209,4 +213,51 @@ def sync_metadata(yt, rows, existing, footer, common_tags, limit=META_UPDATES_PE
                     done.append(f"  - (중단: {str(e)[:80]}) 남은 영상은 다음 실행에서 이어서")
                     return done
             done.append(f"  - 설명·태그 갱신  {title}")
+    return done
+
+
+def ensure_header_all(yt, header, limit=HEADER_UPDATES_PER_RUN, dry=False):
+    """채널의 모든 영상 설명 맨 위에 header(홈페이지 링크) 넣기 — 이미 맨 위에 있으면 건너뜀
+    제목·태그·카테고리·공개 상태는 그대로. 한도 초과 등으로 멈추면 다음 실행에서 이어서"""
+    from youtube_uploader import with_header
+    if not str(header).strip():
+        return []
+    ch = yt.channels().list(part="contentDetails", mine=True).execute()["items"][0]
+    uploads = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids, token = [], None
+    while True:
+        r = yt.playlistItems().list(part="contentDetails", playlistId=uploads, maxResults=50, pageToken=token).execute()
+        ids += [i["contentDetails"]["videoId"] for i in r.get("items", [])]
+        token = r.get("nextPageToken")
+        if not token:
+            break
+    done, left = [], 0
+    for n in range(0, len(ids), 50):
+        res = yt.videos().list(part="snippet", id=",".join(ids[n:n + 50])).execute()
+        for v in res.get("items", []):
+            sn = v["snippet"]
+            old = sn.get("description", "")
+            new = with_header(old, header)
+            if new.strip() == old.strip():
+                continue
+            if len(new.encode("utf-8")) > 5000:
+                done.append(f"  - (건너뜀: 설명이 5000바이트 초과) {sn['title']}")
+                continue
+            if len(done) >= limit:
+                left += 1
+                continue
+            body = {"id": v["id"], "snippet": {"title": sn["title"], "categoryId": sn.get("categoryId", "28"),
+                                               "description": new}}
+            for k in ("tags", "defaultLanguage", "defaultAudioLanguage"):
+                if sn.get(k):
+                    body["snippet"][k] = sn[k]
+            if not dry:
+                try:
+                    yt.videos().update(part="snippet", body=body).execute()
+                except Exception as e:          # 한도 초과 등 → 다음 실행에서 이어서
+                    done.append(f"  - (중단: {str(e)[:80]}) 남은 영상은 다음 실행에서 이어서")
+                    return done
+            done.append(f"  - 홈페이지 링크 추가  {sn['title']}")
+    if left:
+        done.append(f"  - 남은 {left}건은 다음 실행에서 이어서")
     return done
