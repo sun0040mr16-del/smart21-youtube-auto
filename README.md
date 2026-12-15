@@ -36,3 +36,11 @@ Actions 탭 → **유튜브 매일 자동 업로드** → Run workflow. "가상 
 - 구성 수정: `tools/add_film_specs.py` 에서 장면·자막을 고치고 `python tools/add_film_specs.py` 실행
 - `"film"` 이 없는 편(투명·플렉시블·커스텀 LED, 생활 팁)은 기존 방식 그대로
 - 직접 확인: `python make_film.py episodes/07_outdoor_led.json` (`--short` 를 붙이면 쇼츠)
+
+## 내용 개정 교체 (2026-12-15~)
+이미 예약 업로드된 편의 **영상 내용**을 고쳐야 하면 json 에 `"rev": 2` (다음엔 3…) 를 적으면 됩니다.
+다음 실행 때 공개 전 예약 영상만 새로 만들어 올리고, 옛 영상은 비공개로 돌립니다(삭제 안 함).
+제목을 바꾼 경우 `"old_titles": ["예전 본편 제목", "예전 쇼츠 제목"]` 을 함께 적습니다.
+설명란·태그만 고친 경우는 `rev` 없이 json 만 고치면 매일 실행 때 자동 반영됩니다(하루 20건).
+- 2026-12-15 전문성 개정: `tools/expert_revision_20261215.py`, 2월분 새 편: `tools/new_episodes_202702.py`
+- `tools/add_film_specs.py` 는 11/26 한 번 실행용입니다. 지금 다시 실행하면 개정 내용을 덮어쓰니 실행하지 마세요.

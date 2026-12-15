@@ -53,6 +53,11 @@ FILM_TAG = "스마트21실사3"     # 실사형 영상 표시 태그. 값을 바
 #   "all"       : 이미 공개된 영상까지 모두 교체 (옛 영상은 비공개)
 #   "none"      : 교체 안 함 (앞으로 새로 만드는 영상만 새 방식)
 REPLACE_SCOPE = "scheduled"
+# 내용 개정 교체 (2026-12-15~, 사장님 요청 "전문가 수준으로")  ← 여기를 바꾸면 됨
+#   episodes json 에 "rev": 2 처럼 개정 번호를 적으면, 채널 영상에 같은 개정 표시 태그(스마트21개정2)가 없을 때
+#   새로 만들어 올리고 옛 영상은 비공개로 돌림 (REPLACE_SCOPE 범위 안에서만 → 기본은 공개 전 예약 영상만)
+#   제목을 바꾼 편은 json "old_titles": ["예전 본편 제목", "예전 쇼츠 제목"] 을 적으면 옛 영상을 찾아 교체
+REV_TAG_PREFIX = "스마트21개정"
 
 
 def clean_title(t):
@@ -85,6 +90,44 @@ def video_info(yt, ids):
     return info
 
 
+def ep_titles(ep):
+    """편 하나의 (본편 제목, 쇼츠 제목) — make_video.write_upload_csv 와 같은 규칙"""
+    short = (ep["thumb"]["lines"][0] + " " + ep["thumb"]["lines"][1] + " #Shorts")[:100]
+    return clean_title(ep["title"]), clean_title(short)
+
+
+def rev_tag(ep):
+    return f"{REV_TAG_PREFIX}{ep['rev']}" if ep.get("rev") else ""
+
+
+def required_marks(eps):
+    """{제목: [채널 영상에 꼭 있어야 하는 표시 태그]} — 실사형 표시(FILM_TAG) · 개정 표시(스마트21개정N)"""
+    need = {}
+    film = film_titles(eps)
+    for ep in eps:
+        for t in ep_titles(ep):
+            tags = []
+            if t in film:
+                tags.append(FILM_TAG)
+            if rev_tag(ep):
+                tags.append(rev_tag(ep))
+            if tags:
+                need[t] = tags
+    return need
+
+
+def merge_old_titles(titles, eps):
+    """제목을 바꾼 편: 채널의 옛 제목 영상을 새 제목 아래로 모음 → 교체 대상으로 처리"""
+    for ep in eps:
+        new_main, new_short = ep_titles(ep)
+        for old in ep.get("old_titles", []):
+            old = clean_title(old)
+            new = new_short if old.endswith("#Shorts") else new_main
+            if old != new and old in titles:
+                titles.setdefault(new, []).extend(titles.pop(old))
+    return titles
+
+
 def film_titles(eps):
     """실사형("film")으로 만드는 편의 제목들 (본편·쇼츠)"""
     os.makedirs(MV.OUT_DIR, exist_ok=True)
@@ -98,17 +141,17 @@ def film_titles(eps):
         return {clean_title(r["제목"]) for r in csv.DictReader(f) if by_file.get(r["파일"], {}).get("film")}
 
 
-def split_existing(yt, titles, film_set):
+def split_existing(yt, titles, need):
     """채널 영상 정리 → (현재 영상 {제목: ID}, 교체할 옛 영상 {제목: [ID]})
-    실사형 편인데 표시 태그 달린 영상이 없으면 '교체 대상'으로 보고 새로 올림"""
+    need = {제목: [필요한 표시 태그]}. 실사형·개정 편인데 표시 태그가 모두 달린 영상이 없으면 '교체 대상'으로 보고 새로 올림"""
     current, replace = {}, {}
-    check = {t: ids for t, ids in titles.items() if t in film_set}
+    check = {t: ids for t, ids in titles.items() if t in need}
     info = video_info(yt, [i for ids in check.values() for i in ids]) if (REPLACE_OLD_STYLE and check) else {}
     for t, ids in titles.items():
         if t not in check or not REPLACE_OLD_STYLE:
             current[t] = ids[0]
             continue
-        marked = [i for i in ids if FILM_TAG in info.get(i, ([], {}))[0]]
+        marked = [i for i in ids if all(m in info.get(i, ([], {}))[0] for m in need[t])]
         live = [i for i in ids if info.get(i, ([], {}))[1].get("privacyStatus") == "public"]
         if not marked and (REPLACE_SCOPE == "none" or (REPLACE_SCOPE == "scheduled" and live)):
             current[t] = live[0] if live else ids[0]       # 범위 밖 → 그대로 둠
@@ -232,6 +275,9 @@ def plan_rows(eps, existing, now, playlist_ids=None):
     for r in rows:
         if by_file[r["파일"]].get("film") and FILM_TAG not in r["태그"].split(","):
             r["태그"] = FILM_TAG + "," + r["태그"]
+        rt = rev_tag(by_file[r["파일"]])
+        if rt and rt not in r["태그"].split(","):
+            r["태그"] = rt + "," + r["태그"]
 
     todo, skipped_past = [], []
     for r in rows:
@@ -350,7 +396,7 @@ def main():
         return
     yt = UP.get_youtube()
     eps = load_episodes()
-    existing, replace = split_existing(yt, channel_titles(yt), film_titles(eps))
+    existing, replace = split_existing(yt, merge_old_titles(channel_titles(yt), eps), required_marks(eps))
     pl_full = full_playlist_ids(yt)
     pl_ids = {name: resolve_playlist(pid, pl_full) for name, pid in MV.PLAYLISTS.items()}
     todo, past, rows = plan_rows(eps, existing, now, pl_ids)
@@ -369,7 +415,7 @@ def main():
         lines.append(f"- 이미 올린 예약 영상 일정 조정 {len(moved)}건:")
         lines += moved
     if replace:
-        lines.append(f"- 실사형으로 교체할 옛 영상: {len(replace)}편 (새 영상이 올라가면 옛 영상은 비공개)")
+        lines.append(f"- 새 버전(실사형·내용 개정)으로 교체할 옛 영상: {len(replace)}편 (새 영상이 올라가면 옛 영상은 비공개)")
     if past:
         lines.append(f"- ⚠ 예약시간이 지났는데 채널에 없는 영상 {len(past)}건 (예약시간을 고쳐야 올라감):")
         lines += [f"  - {r['예약시간']}  {r['제목']}" for r in past]
@@ -380,6 +426,12 @@ def main():
         if last and dt.datetime.strptime(last[:10], "%Y-%m-%d").date() - now.date() < dt.timedelta(days=WARN_DAYS_LEFT):
             lines.insert(3, f"- ⚠ 남은 영상이 {WARN_DAYS_LEFT}일치 미만입니다. episodes/ 에 새 편을 추가해야 매일 공개가 끊기지 않습니다.")
             print(f"::warning::남은 공개 영상이 {WARN_DAYS_LEFT}일치 미만 (마지막 {last[:10]})", flush=True)
+
+    # 새 버전은 이미 올라갔는데 옛 영상이 아직 예약 상태로 남은 경우(지난 실행에서 숨기기 실패 등) → 지금 비공개로
+    stale = hide_old(yt, [t for t in replace if t in existing], replace, dry)
+    if stale:
+        lines.append(f"- 남아 있던 옛 버전 예약 영상 비공개 {len(stale)}건:")
+        lines += stale
 
     if dry or not batch:
         lines.append("- (가상 실행: 업로드하지 않음)" if dry else "- 오늘 올릴 영상 없음")

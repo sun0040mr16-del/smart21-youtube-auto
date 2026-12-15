@@ -49,6 +49,8 @@ COMMON_SEO_TAGS = ["스마트21", "SMART21", "스마트21 LED", "광주LED전광
 CATEGORY_HASHTAG = {"LED전광판": "LED전광판", "DID": "디지털사이니지", "ESL": "전자가격표시기",
                     "키오스크": "키오스크", "회사소개": "LED전광판", "": "생활꿀팁"}
 FILM_MARK_PREFIX = "스마트21실사"   # cloud_daily.FILM_TAG 앞부분 (실사형 버전 표시 태그)
+REV_MARK_PREFIX = "스마트21개정"    # cloud_daily.REV_TAG_PREFIX (내용 개정 표시 태그)
+MARK_PREFIXES = (FILM_MARK_PREFIX, REV_MARK_PREFIX)
 TAG_LIMIT = 480                 # 유튜브 태그 전체 500자 제한 (여유 20자)
 
 
@@ -195,8 +197,8 @@ def sync_metadata(yt, rows, existing, footer, common_tags, limit=META_UPDATES_PE
             sn = v["snippet"]
             desc, tags, title = want[v["id"]]
             # 실사형 표시 태그(스마트21실사…)는 지금 영상에 붙은 그대로 유지 (교체 판단이 바뀌지 않게)
-            mark = [t for t in sn.get("tags", []) if t.startswith(FILM_MARK_PREFIX)]
-            tags = mark + [t for t in tags if not t.startswith(FILM_MARK_PREFIX)]
+            mark = [t for t in sn.get("tags", []) if t.startswith(MARK_PREFIXES)]
+            tags = mark + [t for t in tags if not t.startswith(MARK_PREFIXES)]
             while tags and sum(len(t) + 2 for t in tags) > 500:
                 tags.pop()
             if sn.get("description", "").strip() == desc.strip() and sn.get("tags", []) == tags:
